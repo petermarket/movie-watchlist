@@ -3,342 +3,177 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Movie Night Selector: Essential Watchlist</title>
-  <meta property="og:title" content="Movie Night Selector: Essential Watchlist" />
-  <meta property="og:description" content="Arrange your Top 3 movies to watch next, browse official posters, spoiler-free summaries, cast vibes, runtimes, and track seen films." />
+  <title>Movie Night</title>
+  <meta property="og:title" content="Movie Night: Curated Watchlist" />
+  <meta property="og:description" content="Pick our next 3 movies. Official posters, quick reasons to watch, cast vibes, and runtimes." />
   <meta property="og:type" content="website" />
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     :root {
-      --background: #0b0d12;
-      --content: #131722;
-      --card: #181d2b;
-      --sidebar: #11141d;
-      --border: #2a3145;
-      --card-border: #23293a;
-      --foreground: #f3f5fa;
-      --muted-foreground: #9ba5bc;
-      --placeholder: #6f7a94;
-      --primary: #e5a00d;
-      --primary-foreground: #121212;
-      --secondary: #22293d;
-      --secondary-foreground: #eef2fb;
-      --accent: #2a334d;
-      --link: #f4b942;
-      --success: #22c55e;
-      --warning: #f59e0b;
-      --error: #ef4444;
-      --chart-1: #e5a00d;
-      --chart-2: #60a5fa;
+      --background: #08090c;
+      --content: #12141a;
+      --card: #15171e;
+      --border: #272a35;
+      --card-border: #1e212b;
+      --foreground: #f5f5f7;
+      --muted-foreground: #8e8e93;
+      --primary: #f5c518;
+      --primary-foreground: #09090b;
+      --secondary: #22252f;
+      --secondary-foreground: #f5f5f7;
+      --success: #30d158;
     }
     html.light {
-      --background: #f5f6f9;
-      --content: #eef0f5;
+      --background: #f5f5f7;
+      --content: #ebedf0;
       --card: #ffffff;
-      --sidebar: #f0f2f7;
-      --border: #d7dce6;
-      --card-border: #e4e8f0;
-      --foreground: #141824;
-      --muted-foreground: #5a647a;
-      --placeholder: #8a94a8;
-      --primary: #c97d00;
+      --border: #d2d2d7;
+      --card-border: #e5e5ea;
+      --foreground: #1d1d1f;
+      --muted-foreground: #6e6e73;
+      --primary: #c99200;
       --primary-foreground: #ffffff;
-      --secondary: #e7ebf3;
-      --secondary-foreground: #1a2030;
-      --accent: #dde3ef;
-      --link: #b45309;
-      --success: #16a34a;
-      --warning: #d97706;
-      --error: #dc2626;
-      --chart-1: #d97706;
-      --chart-2: #2563eb;
+      --secondary: #e8e8ed;
+      --secondary-foreground: #1d1d1f;
+      --success: #248a3d;
     }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif;
       font-size: 14px;
+      background-image: radial-gradient(900px 420px at 50% -120px, rgba(245, 197, 24, 0.06), transparent 70%);
+      background-repeat: no-repeat;
+    }
+    html.light body {
+      background-image: none;
     }
     * { box-sizing: border-box; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    .poster-card {
-      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    .apple-ease {
+      transition: all 0.24s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .poster-card:hover {
-      transform: translateY(-3px);
+    .poster-tile:hover .poster-art {
+      transform: scale(1.035);
     }
-    .poster-img {
-      transition: transform 0.35s ease;
+    .poster-art {
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .poster-card:hover .poster-img {
-      transform: scale(1.03);
-    }
-    .drop-active {
-      outline: 2px dashed var(--primary);
+    .drop-ring {
+      outline: 2px solid var(--primary);
       outline-offset: 2px;
       transform: scale(1.01);
     }
-    @keyframes popIn {
-      from { opacity: 0; transform: scale(0.97) translateY(6px); }
-      to { opacity: 1; transform: scale(1) translateY(0); }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
     }
-    .animate-pop {
-      animation: popIn 0.18s ease-out forwards;
+    .sheet-in {
+      animation: fadeUp 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
   </style>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
-  <div id="app" class="max-w-6xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-4 sm:space-y-5 min-w-0">
 
-    <!-- Top Header & Progress -->
-    <header class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-4">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div class="min-w-0">
-          <div class="flex flex-wrap items-center gap-2">
-            <h1 class="text-lg sm:text-2xl font-bold tracking-tight text-[var(--foreground)]">
-              Movie Night Selector
-            </h1>
-            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]">
-              15 Essential Films
-            </span>
-          </div>
-          <p class="text-xs sm:text-sm text-[var(--muted-foreground)] mt-1">
-            Arrange your Top 3 next watches, explore classics, Tarantino, 80s icons, and Lucas-era Star Wars (Ep IV to VI, then I to III).
-          </p>
-        </div>
-        <div class="flex flex-wrap items-center gap-2 shrink-0">
-          <button id="spinBtn" type="button" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition cursor-pointer">
-            <span aria-hidden="true">&#127922;</span>
-            <span>Pick Tonight</span>
-          </button>
-          <button id="moodToggleBtn" type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:opacity-90 transition cursor-pointer">
-            <span aria-hidden="true">&#10024;</span>
-            <span>Mood</span>
-          </button>
-          <button id="shareHeaderBtn" type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:border-[var(--primary)] transition cursor-pointer" title="Copy link with your current Top 3 and Seen list">
-            <span aria-hidden="true">&#128279;</span>
-            <span>Share Order</span>
-          </button>
-          <button id="themeToggleBtn" type="button" title="Toggle light or dark theme" class="inline-flex items-center justify-center px-2.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:opacity-90 transition cursor-pointer">
-            <span id="themeIcon" aria-hidden="true">&#9728;</span>
-          </button>
-        </div>
+  <!-- Minimal Sticky Top Bar -->
+  <header class="sticky top-0 z-30 border-b border-[var(--card-border)] bg-[var(--background)]/85 backdrop-blur-xl">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="text-base sm:text-lg font-semibold tracking-tight text-[var(--foreground)]">Movie Night</span>
+        <span id="headerCount" class="text-xs text-[var(--muted-foreground)] tabular-nums">1 / 15 seen</span>
       </div>
-
-      <!-- Watchlist Stats Bar -->
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-        <button id="jumpSeenStat" type="button" class="text-left bg-[var(--content)] border border-[var(--card-border)] hover:border-[var(--success)] rounded-xl px-3 py-2.5 transition cursor-pointer">
-          <div class="text-xs text-[var(--muted-foreground)]">Seen</div>
-          <div id="statWatched" class="text-base sm:text-lg font-bold tabular-nums mt-0.5">1 / 15</div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="themeBtn" type="button" title="Toggle light or dark mode" class="apple-ease w-8 h-8 rounded-full flex items-center justify-center text-xs bg-[var(--content)] border border-[var(--card-border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">
+          <span id="themeIcon">&#9728;</span>
         </button>
-        <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-xl px-3 py-2.5">
-          <div class="text-xs text-[var(--muted-foreground)]">Up Next Queue</div>
-          <div id="statTop3" class="text-base sm:text-lg font-bold tabular-nums mt-0.5">1 / 3 set</div>
-        </div>
-        <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-xl px-3 py-2.5">
-          <div class="text-xs text-[var(--muted-foreground)]">Time Remaining</div>
-          <div id="statTimeLeft" class="text-base sm:text-lg font-bold tabular-nums mt-0.5">30h 08m</div>
-        </div>
-        <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-xl px-3 py-2.5">
-          <div class="text-xs text-[var(--muted-foreground)]">Next Star Wars</div>
-          <div id="statNextSW" class="text-sm sm:text-base font-bold truncate mt-0.5">Ep IV: A New Hope</div>
-        </div>
-      </div>
-
-      <!-- Progress Line -->
-      <div class="space-y-1.5">
-        <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)]">
-          <span>Watchlist Completion</span>
-          <span id="progressPct" class="font-mono tabular-nums font-medium text-[var(--foreground)]">7%</span>
-        </div>
-        <div class="w-full h-2 rounded-full bg-[var(--content)] border border-[var(--card-border)] overflow-hidden">
-          <div id="progressFill" class="h-full bg-[var(--primary)] transition-all duration-300" style="width: 7%"></div>
-        </div>
-      </div>
-    </header>
-
-    <!-- Toast Notification -->
-    <div id="toastBar" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] shadow-xl animate-pop"></div>
-
-    <!-- Tonight's Feature Banner (Hidden until locked in) -->
-    <section id="tonightBanner" class="hidden bg-[var(--card)] border-2 border-[var(--primary)] rounded-2xl p-4 animate-pop">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div class="flex items-center gap-3 min-w-0">
-          <img id="tonightImg" src="" alt="" class="w-12 aspect-[2/3] rounded-lg object-cover border border-[var(--border)] shrink-0" />
-          <div class="min-w-0">
-            <div class="text-xs font-semibold uppercase tracking-wider text-[var(--primary)]">Locked In For Tonight</div>
-            <div id="tonightTitle" class="text-base sm:text-lg font-bold truncate"></div>
-            <div id="tonightMeta" class="text-xs text-[var(--muted-foreground)] mt-0.5"></div>
-          </div>
-        </div>
-        <div class="flex items-center gap-2 shrink-0">
-          <button id="tonightOpenBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 cursor-pointer">
-            View Details
-          </button>
-          <button id="tonightClearBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:opacity-90 cursor-pointer">
-            Clear
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- UP NEXT: TOP 3 PRIORITY ARRANGER -->
-    <section id="top3Section" class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-3.5">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-        <div>
-          <div class="flex flex-wrap items-center gap-2">
-            <h2 class="text-base sm:text-lg font-bold text-[var(--foreground)]">Up Next: Top 3 Priority</h2>
-            <span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">
-              Easy Arrange
-            </span>
-          </div>
-          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
-            Pick the next 3 movies to watch and leave everything else for later. Drag to reorder, tap arrows, or pick from the dropdowns.
-          </p>
-        </div>
-        <div class="flex items-center gap-2 shrink-0">
-          <button id="copyWaBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:border-[var(--primary)] transition cursor-pointer">
-            <span>Copy Link for WhatsApp</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- 3 Priority Slots -->
-      <div id="top3Slots" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
-    </section>
-
-    <!-- Collapsible Mood Matcher Panel -->
-    <section id="moodPanel" class="hidden bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3 animate-pop">
-      <div class="flex items-center justify-between gap-2">
-        <div>
-          <h2 class="text-sm font-bold">What's Her Vibe Tonight?</h2>
-          <p class="text-xs text-[var(--muted-foreground)]">Tap a mood to filter the watchlist right now.</p>
-        </div>
-        <button id="moodResetBtn" type="button" class="text-xs text-[var(--link)] hover:underline cursor-pointer">Reset mood</button>
-      </div>
-      <div id="moodButtons" class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-5 gap-2"></div>
-    </section>
-
-    <!-- Controls Row -->
-    <section class="space-y-2.5">
-      <div class="flex items-center justify-between gap-2">
-        <!-- Category Filter Strip -->
-        <div id="filterPills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 min-w-0 flex-1"></div>
-
-        <!-- Mobile Filters Toggle -->
-        <button id="mobileToolsBtn" type="button" class="sm:hidden shrink-0 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] cursor-pointer">
-          Sort &amp; View
+        <button id="shareBtn" type="button" class="apple-ease inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 cursor-pointer">
+          <span>Share Order</span>
         </button>
-
-        <!-- Desktop Sort & View Switcher -->
-        <div class="hidden sm:flex items-center gap-2 shrink-0">
-          <select id="sortSelect" aria-label="Sort movies" class="px-2.5 py-1.5 rounded-lg text-xs bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] cursor-pointer">
-            <option value="curated">Sort: Curated Order</option>
-            <option value="shortest">Sort: Shortest First</option>
-            <option value="longest">Sort: Longest First</option>
-            <option value="appeal">Sort: Highest Appeal</option>
-            <option value="cultural">Sort: Cultural Impact</option>
-            <option value="year">Sort: Release Year</option>
-          </select>
-          <div class="inline-flex rounded-lg bg-[var(--card)] border border-[var(--border)] p-0.5">
-            <button data-view="grid" type="button" class="view-btn px-2.5 py-1 rounded-md text-xs font-medium cursor-pointer">Posters</button>
-            <button data-view="compare" type="button" class="view-btn px-2.5 py-1 rounded-md text-xs font-medium cursor-pointer">Compare</button>
-          </div>
-        </div>
       </div>
-
-      <!-- Mobile Expanded Controls -->
-      <div id="mobileToolsDrawer" class="hidden sm:hidden bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
-        <select id="sortSelectMobile" aria-label="Sort movies mobile" class="flex-1 min-w-[140px] px-2.5 py-1.5 rounded-lg text-xs bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)]">
-          <option value="curated">Sort: Curated Order</option>
-          <option value="shortest">Sort: Shortest First</option>
-          <option value="longest">Sort: Longest First</option>
-          <option value="appeal">Sort: Highest Appeal</option>
-          <option value="cultural">Sort: Cultural Impact</option>
-          <option value="year">Sort: Release Year</option>
-        </select>
-        <div class="inline-flex rounded-lg bg-[var(--content)] border border-[var(--border)] p-0.5">
-          <button data-view="grid" type="button" class="view-btn px-2.5 py-1 rounded-md text-xs font-medium cursor-pointer">Posters</button>
-          <button data-view="compare" type="button" class="view-btn px-2.5 py-1 rounded-md text-xs font-medium cursor-pointer">Compare</button>
-        </div>
-      </div>
-
-      <!-- Star Wars Order Strip -->
-      <div id="starWarsTrack" class="bg-[var(--card)] border border-[var(--border)] rounded-xl px-3.5 py-3 space-y-2">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-2">
-            <span class="text-xs font-bold text-[var(--foreground)]">Star Wars Viewing Order</span>
-            <span class="text-xs px-2 py-0.5 rounded-full bg-[var(--content)] border border-[var(--card-border)] text-[var(--muted-foreground)]">
-              Original Trilogy (IV, V, VI) &#8594; Prequels (I, II, III)
-            </span>
-          </div>
-          <span class="text-xs text-[var(--muted-foreground)]">Disney sequel trilogy excluded</span>
-        </div>
-        <div id="swSteps" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
-      </div>
-    </section>
-
-    <!-- Main Unwatched / For Later Section -->
-    <section id="laterSection" class="space-y-3 min-w-0">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-center gap-2">
-          <h2 id="laterHeading" class="text-base sm:text-lg font-bold text-[var(--foreground)]">For Later</h2>
-          <span id="laterCountBadge" class="px-2 py-0.5 rounded-full text-xs font-medium bg-[var(--content)] border border-[var(--card-border)] text-[var(--muted-foreground)]"></span>
-        </div>
-        <span class="text-xs text-[var(--muted-foreground)]">Drag any poster onto Top 3 above or click + Top 3</span>
-      </div>
-      <main id="contentArea" class="min-w-0"></main>
-    </section>
-
-    <!-- Empty State -->
-    <div id="emptyState" class="hidden bg-[var(--card)] border border-[var(--border)] rounded-2xl p-8 text-center space-y-2">
-      <div class="text-sm font-semibold">No movies match this filter</div>
-      <p class="text-xs text-[var(--muted-foreground)]">Switch back to All movies or clear your mood filter.</p>
-      <button id="clearAllFiltersBtn" type="button" class="mt-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">
-        Show All Movies
-      </button>
     </div>
+  </header>
 
-    <!-- DEDICATED ALREADY SEEN SECTION -->
-    <section id="seenSection" class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-3.5">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-center gap-2">
-          <h2 class="text-base sm:text-lg font-bold text-[var(--foreground)]">Already Seen</h2>
-          <span id="seenCountBadge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[var(--success)] text-white">1</span>
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-10 min-w-0">
+
+    <!-- SECTION 1: UP NEXT (TOP 3) -->
+    <section id="upNextSection" class="space-y-4">
+      <div class="flex items-end justify-between gap-3">
+        <div>
+          <h1 class="text-xl sm:text-2xl font-semibold tracking-tight text-[var(--foreground)]">Up Next</h1>
+          <p class="text-xs sm:text-sm text-[var(--muted-foreground)] mt-0.5">
+            Prioritize the next 3 movies. Drag, tap arrows, or pick from below.
+          </p>
         </div>
-        <span class="text-xs text-[var(--muted-foreground)]">Rate movies she has watched or move them back anytime</span>
       </div>
-      <div id="seenList"></div>
+
+      <div id="top3Grid" class="grid grid-cols-1 md:grid-cols-3 gap-3.5"></div>
     </section>
 
-    <!-- Footer Note -->
-    <footer class="pt-1 pb-4 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)] border-t border-[var(--card-border)]">
-      <span>Click any poster for spoiler-free summary, cast vibe, appeal, and cultural impact.</span>
-      <button id="resetProgressBtn" type="button" class="text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] underline cursor-pointer">
-        Reset to default list
-      </button>
-    </footer>
-  </div>
-
-  <!-- Movie Detail Modal -->
-  <div id="modalBackdrop" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-    <div id="modalCard" class="w-full sm:max-w-3xl max-h-[92vh] overflow-y-auto bg-[var(--card)] border border-[var(--border)] rounded-t-2xl sm:rounded-2xl shadow-2xl animate-pop">
-      <!-- Sticky Top Bar -->
-      <div class="sticky top-0 z-10 flex items-center justify-between gap-2 px-4 sm:px-5 py-3 bg-[var(--card)] border-b border-[var(--card-border)]">
-        <div class="flex items-center gap-2 min-w-0">
-          <button id="modalPrevBtn" type="button" class="px-2.5 py-1 rounded-lg text-xs bg-[var(--content)] border border-[var(--border)] hover:opacity-80 cursor-pointer" title="Previous movie">&#8592; Prev</button>
-          <button id="modalNextBtn" type="button" class="px-2.5 py-1 rounded-lg text-xs bg-[var(--content)] border border-[var(--border)] hover:opacity-80 cursor-pointer" title="Next movie">Next &#8594;</button>
-          <span id="modalCounter" class="text-xs text-[var(--muted-foreground)] tabular-nums ml-1"></span>
+    <!-- SECTION 2: WATCHLIST / FOR LATER -->
+    <section class="space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-baseline gap-2.5">
+          <h2 id="libraryHeading" class="text-lg sm:text-xl font-semibold tracking-tight text-[var(--foreground)]">For Later</h2>
+          <span id="libraryCount" class="text-xs text-[var(--muted-foreground)] tabular-nums"></span>
         </div>
-        <button id="modalCloseBtn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:opacity-80 cursor-pointer">
-          Close &#10005;
-        </button>
+
+        <!-- Apple Segmented Filter Pills -->
+        <div id="filterBar" class="inline-flex items-center gap-1 p-1 rounded-full bg-[var(--content)] border border-[var(--card-border)] overflow-x-auto no-scrollbar max-w-full"></div>
       </div>
 
-      <!-- Modal Body -->
-      <div id="modalBody" class="p-4 sm:p-6"></div>
+      <!-- Contextual Star Wars Order Strip (only shown on Star Wars tab) -->
+      <div id="swStrip" class="hidden rounded-2xl bg-[var(--card)] border border-[var(--card-border)] px-4 py-3 space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span class="font-semibold text-[var(--foreground)]">Viewing Order: Episodes IV, V, VI then I, II, III</span>
+          <span class="text-[var(--muted-foreground)]">George Lucas saga only</span>
+        </div>
+        <div id="swSteps" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
+      </div>
+
+      <!-- Poster Wall -->
+      <div id="posterGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-x-4 gap-y-7"></div>
+
+      <!-- Empty State -->
+      <div id="emptyState" class="hidden py-12 text-center space-y-2">
+        <p class="text-sm text-[var(--muted-foreground)]">Nothing left in this view.</p>
+        <button id="showAllBtn" type="button" class="text-xs font-semibold text-[var(--primary)] hover:underline cursor-pointer">Show all unwatched</button>
+      </div>
+    </section>
+
+    <!-- SECTION 3: SEEN -->
+    <section id="seenSection" class="pt-6 border-t border-[var(--card-border)] space-y-4">
+      <div class="flex items-baseline justify-between gap-2">
+        <div class="flex items-baseline gap-2">
+          <h2 class="text-lg sm:text-xl font-semibold tracking-tight text-[var(--foreground)]">Seen</h2>
+          <span id="seenCount" class="text-xs text-[var(--muted-foreground)] tabular-nums">1</span>
+        </div>
+        <button id="resetBtn" type="button" class="text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition cursor-pointer">
+          Reset list
+        </button>
+      </div>
+      <div id="seenGrid"></div>
+    </section>
+
+  </main>
+
+  <!-- Toast Pill -->
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full text-xs font-semibold bg-[var(--foreground)] text-[var(--background)] shadow-2xl sheet-in"></div>
+
+  <!-- Minimal Apple Cinema Detail Sheet -->
+  <div id="sheetBackdrop" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-5 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div id="sheetPanel" class="relative w-full sm:max-w-2xl max-h-[92vh] overflow-y-auto bg-[var(--card)] border border-[var(--border)] rounded-t-3xl sm:rounded-3xl shadow-2xl sheet-in">
+      <!-- Subtle Floating Close & Nav -->
+      <div class="sticky top-0 z-20 flex items-center justify-between px-5 py-3.5 bg-[var(--card)]/90 backdrop-blur-xl border-b border-[var(--card-border)]">
+        <div class="flex items-center gap-1.5">
+          <button id="prevBtn" type="button" class="w-8 h-8 rounded-full flex items-center justify-center text-xs bg-[var(--content)] border border-[var(--card-border)] hover:border-[var(--border)] cursor-pointer" title="Previous">&#8592;</button>
+          <button id="nextBtn" type="button" class="w-8 h-8 rounded-full flex items-center justify-center text-xs bg-[var(--content)] border border-[var(--card-border)] hover:border-[var(--border)] cursor-pointer" title="Next">&#8594;</button>
+        </div>
+        <button id="closeSheetBtn" type="button" class="w-8 h-8 rounded-full flex items-center justify-center text-xs bg-[var(--content)] border border-[var(--card-border)] hover:border-[var(--border)] cursor-pointer" aria-label="Close">&#10005;</button>
+      </div>
+      <div id="sheetBody" class="p-5 sm:p-7"></div>
     </div>
   </div>
 
+  <!-- Embedded script -->
   <script>
     const POSTERS = {
       forrest_gump: "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAeAB4AAD/4QAiRXhpZgAATU0AKgAAAAgAAQESAAMAAAABAAEAAAAAAAD/7AARRHVja3kAAQAEAAAAZAAA/+EDMGh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC8APD94cGFja2V0IGJlZ2luPSLvu78iIGlkPSJXNU0wTXBDZWhpSHpyZVN6TlRjemtjOWQiPz4NCjx4OnhtcG1ldGEgeG1sbnM6eD0iYWRvYmU6bnM6bWV0YS8iIHg6eG1wdGs9IkFkb2JlIFhNUCBDb3JlIDUuNi1jMDY3IDc5LjE1Nzc0NywgMjAxNS8wMy8zMC0yMzo0MDo0MiAgICAgICAgIj4NCgk8cmRmOlJERiB4bWxuczpyZGY9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkvMDIvMjItcmRmLXN5bnRheC1ucyMiPg0KCQk8cmRmOkRlc2NyaXB0aW9uIHJkZjphYm91dD0iIiB4bWxuczp4bXBNTT0iaHR0cDovL25zLmFkb2JlLmNvbS94YXAvMS4wL21tLyIgeG1sbnM6c3RSZWY9Imh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC9zVHlwZS9SZXNvdXJjZVJlZiMiIHhtbG5zOnhtcD0iaHR0cDovL25zLmFkb2JlLmNvbS94YXAvMS4wLyIgeG1wTU06RG9jdW1lbnRJRD0ieG1wLmRpZDpCNzQxQjVBM0Q4MjUxMUU1OTdEMDhDNjI4MkZCNzhENSIgeG1wTU06SW5zdGFuY2VJRD0ieG1wLmlpZDpCNzQxQjVBMkQ4MjUxMUU1OTdEMDhDNjI4MkZCNzhENSIgeG1wOkNyZWF0b3JUb29sPSJBZG9iZSBQaG90b3Nob3AgQ0MgMjAxNSBNYWNpbnRvc2giPg0KCQkJPHhtcE1NOkRlcml2ZWRGcm9tIHN0UmVmOmluc3RhbmNlSUQ9IjAzNUQ2MjA3NDUyNTFDOTkwNkZFNTUzMTJEQUQ5MDQ4IiBzdFJlZjpkb2N1bWVudElEPSIwMzVENjIwNzQ1MjUxQzk5MDZGRTU1MzEyREFEOTA0OCIvPg0KCQk8L3JkZjpEZXNjcmlwdGlvbj4NCgk8L3JkZjpSREY+DQo8L3g6eG1wbWV0YT4NCjw/eHBhY2tldCBlbmQ9J3cnPz7/2wBDAAIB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",
@@ -366,23 +201,19 @@
         year: 2004,
         runtimeMin: 137,
         director: "Quentin Tarantino",
-        category: "tarantino",
+        group: "tarantino",
         series: "kill_bill",
-        seriesStep: 2,
-        seriesTotal: 2,
-        prereqId: "kill_bill_1",
-        tags: ["Western Vibe", "Suspense", "Emotional Payoff", "Part 2 of 2"],
-        moods: ["stylish", "intense", "emotional"],
-        vibeBadge: "Desert Western Tension",
-        hook: "Picks up right after Vol. 1 with dusty suspense, kung fu training, and deep emotional payoff.",
-        summary: "Picking up straight after Vol. 1, The Bride shifts from Tokyo swordplay to dusty desert showdowns and revealing kung fu training flashbacks as she tracks down her final targets and confronts Bill face-to-face.",
-        actors: ["Uma Thurman", "David Carradine", "Michael Madsen", "Daryl Hannah", "Gordon Liu"],
-        actorsVibe: "Smoldering, tense, and deeply human. David Carradine radiates hypnotic, soft-spoken menace as Bill, playing off Uma Thurman's fierce determination and heart.",
-        appealScore: 8.9,
-        appealText: "Nail-biting suspense, legendary martial arts training scenes, unforgettable monologues, and a genuinely touching conclusion to The Bride's story.",
-        bestFor: "Next up right after Vol. 1 for a rich, suspenseful western-style payoff.",
-        culturalScore: 8.8,
-        culturalText: "Proved Tarantino could fuse pulp revenge with heartfelt character drama, sealing Kill Bill as one of the 2000s' most iconic two-part cinematic epics."
+        badge: "Part 2 of 2",
+        oneLiner: "Desert tension and the payoff to Vol. 1",
+        reasons: [
+          "Picks up right after Vol. 1 and closes The Bride's story with genuine heart.",
+          "Trades sword chaos for nail-biting western standoffs and iconic kung fu training.",
+          "Unforgettable dialogue leading to the final showdown with Bill."
+        ],
+        cast: "Uma Thurman, David Carradine, Michael Madsen",
+        vibe: "Fierce grit meets hypnotic, soft-spoken menace.",
+        appeal: 8.9,
+        cultural: 8.8
       },
       {
         id: "forrest_gump",
@@ -391,19 +222,17 @@
         year: 1994,
         runtimeMin: 142,
         director: "Robert Zemeckis",
-        category: "classic",
-        tags: ["Feel-Good", "Americana", "Tearjerker", "Iconic Soundtrack"],
-        moods: ["feelgood", "emotional"],
-        vibeBadge: "Warm Heart & History",
-        hook: "A kind soul accidentally wanders through every major moment of 20th-century America.",
-        summary: "An earnest, big-hearted man from Alabama stumbles through three decades of American history, from Elvis and Vietnam to ping-pong diplomacy and shrimping boats, while staying devoted to his childhood love, Jenny.",
-        actors: ["Tom Hanks", "Robin Wright", "Gary Sinise", "Sally Field", "Mykelti Williamson"],
-        actorsVibe: "Tom Hanks radiates deadpan warmth and sincerity that makes wild coincidences feel genuinely moving. Robin Wright adds bittersweet vulnerability, while Gary Sinise brings sharp, wounded grit as Lt. Dan.",
-        appealScore: 9.5,
-        appealText: "Huge emotional warmth, effortless comedy, a wall-to-wall classic rock soundtrack, and memorable tearjerker beats. One of the safest crowd-pleasers ever made.",
-        bestFor: "Cozy nights when you want laughs, nostalgia, and a big heart.",
-        culturalScore: 9.5,
-        culturalText: "Swept 6 Oscars including Best Picture, pioneered seamless CGI historical blending, and handed pop culture permanent lines like 'Run, Forrest, run' and the box of chocolates."
+        group: "classics",
+        oneLiner: "Warm humor, huge heart, timeless soundtrack",
+        reasons: [
+          "Effortless blend of laughs, nostalgia, and real tearjerker moments.",
+          "Wall-to-wall classic rock soundtrack spanning three decades of history.",
+          "Swept 6 Oscars and created some of cinema's most quoted moments."
+        ],
+        cast: "Tom Hanks, Robin Wright, Gary Sinise",
+        vibe: "Earnest, deadpan warmth balanced by bittersweet grit.",
+        appeal: 9.5,
+        cultural: 9.5
       },
       {
         id: "pulp_fiction",
@@ -412,20 +241,17 @@
         year: 1994,
         runtimeMin: 154,
         director: "Quentin Tarantino",
-        category: "tarantino",
-        travolta: true,
-        tags: ["Crime", "Dark Comedy", "Non-Linear", "Cult Classic"],
-        moods: ["stylish", "intense"],
-        vibeBadge: "Effortless 90s Cool",
-        hook: "Interlocking Los Angeles crime tales powered by electric dialogue and iconic dance moves.",
-        summary: "Out-of-order chapters weave together two philosophical hitmen, a prizefighter trying to skip town, a crime boss's magnetic wife, and a pair of nervous diner robbers across one chaotic LA weekend.",
-        actors: ["John Travolta", "Samuel L. Jackson", "Uma Thurman", "Bruce Willis", "Ving Rhames", "Tim Roth"],
-        actorsVibe: "Peak ensemble chemistry. Travolta and Samuel L. Jackson turn casual chats about fast food into comedy gold, while Uma Thurman commands every scene with sharp, unpredictable swagger.",
-        appealScore: 9.0,
-        appealText: "Razor-sharp humor, unforgettable characters, iconic diner dancing, and a legendary surf-rock and soul soundtrack. Edgy and bold, never dull for a minute.",
-        bestFor: "High-energy nights when she wants something stylish, funny, and bold.",
-        culturalScore: 10.0,
-        culturalText: "Won the Palme d'Or at Cannes, rewrote independent filmmaking with scrambled timelines, revived John Travolta's career, and inspired decades of crime cinema."
+        group: "tarantino",
+        oneLiner: "Razor-sharp dialogue and effortless 90s cool",
+        reasons: [
+          "Turns casual conversations about burgers into pure comedy gold.",
+          "Iconic diner dance scene and an all-timer surf-rock and soul soundtrack.",
+          "Palme d'Or winner that rewrote modern crime cinema."
+        ],
+        cast: "John Travolta, Samuel L. Jackson, Uma Thurman, Bruce Willis",
+        vibe: "Magnetic, unpredictable, peak 90s swagger.",
+        appeal: 9.0,
+        cultural: 10.0
       },
       {
         id: "once_upon_a_time",
@@ -434,19 +260,17 @@
         year: 2019,
         runtimeMin: 161,
         director: "Quentin Tarantino",
-        category: "tarantino",
-        tags: ["1969 LA", "Hangout Epic", "Buddy Chemistry", "Retro Style"],
-        moods: ["stylish", "feelgood"],
-        vibeBadge: "Sun-Drenched 1969 Cool",
-        hook: "Golden-hour Los Angeles hangout vibes with peak movie-star chemistry and a wild finish.",
-        summary: "In sun-soaked 1969 Hollywood, a fading TV western star and his laid-back stunt double try to stay relevant in a changing industry while living next door to rising actress Sharon Tate.",
-        actors: ["Leonardo DiCaprio", "Brad Pitt", "Margot Robbie", "Al Pacino", "Margaret Qualley", "Austin Butler"],
-        actorsVibe: "Pure movie-star charm. DiCaprio balances fragile ego with hilarious intensity, Pitt radiates effortless zen coolness, and Margot Robbie glows with carefree late-60s joy.",
-        appealScore: 8.8,
-        appealText: "Stunning 1960s fashion, vintage cars, top-tier buddy comedy, and a jaw-dropping finale. A relaxed, immersive hangout movie that rewards settling in with snacks.",
-        bestFor: "Unrushed weekend nights with retro aesthetics and great banter.",
-        culturalScore: 8.5,
-        culturalText: "Tarantino's lush fairy-tale tribute to classic Hollywood's final golden summer, earning Brad Pitt his first acting Oscar and standing out as a modern studio original."
+        group: "tarantino",
+        oneLiner: "Golden-hour 1969 LA with peak star chemistry",
+        reasons: [
+          "Gorgeous late-60s fashion, vintage cars, and sunlit Hollywood vibes.",
+          "Unmatched buddy chemistry between DiCaprio and Oscar-winner Brad Pitt.",
+          "Relaxed hangout energy that builds to a wild, unforgettable finale."
+        ],
+        cast: "Leonardo DiCaprio, Brad Pitt, Margot Robbie",
+        vibe: "Pure movie-star charm, zen cool, and effortless comedy.",
+        appeal: 8.8,
+        cultural: 8.5
       },
       {
         id: "breakfast_club",
@@ -455,20 +279,17 @@
         year: 1985,
         runtimeMin: 97,
         director: "John Hughes",
-        category: "classic",
-        eighties: true,
-        tags: ["80s Classic", "Coming-of-Age", "Comedy Drama", "Under 2h"],
-        moods: ["feelgood", "emotional", "quick"],
-        vibeBadge: "Iconic 80s Heart",
-        hook: "Five totally different high schoolers spend one Saturday detention discovering who they really are.",
-        summary: "Forced into an all-day Saturday detention at their suburban high school, five teen archetypes (a brain, an athlete, a basket case, a princess, and a criminal) start out trading insults before slowly opening up about pressure, loneliness, and growing up.",
-        actors: ["Emilio Estevez", "Molly Ringwald", "Judd Nelson", "Ally Sheedy", "Anthony Michael Hall", "Paul Gleason"],
-        actorsVibe: "Electric, raw, and deeply relatable Brat Pack chemistry. Judd Nelson brings sharp rebel bravado, Molly Ringwald balances poise and vulnerability, Ally Sheedy owns quirky mystery, and all five click like real people dropping their masks.",
-        appealScore: 9.5,
-        appealText: "Effortlessly funny, heartfelt, iconic 80s outfits, and a breezy 97-minute runtime ending with one of cinema's greatest needle-drops ('Don't You (Forget About Me)').",
-        bestFor: "Cozy, nostalgic nights when she wants laughs, sharp dialogue, and heart.",
-        culturalScore: 9.6,
-        culturalText: "Defined the modern teen coming-of-age movie, cemented the 1980s Brat Pack into pop-culture immortality, and made the fist-pump freeze-frame an all-time cinema icon."
+        group: "classics",
+        oneLiner: "Iconic 80s detention comedy with real heart",
+        reasons: [
+          "Five total opposites drop their masks over one unforgettable Saturday.",
+          "Breezy 97 minutes of sharp laughs, 80s style, and genuine vulnerability.",
+          "Defined the modern teen movie and ends with cinema's ultimate anthem."
+        ],
+        cast: "Molly Ringwald, Judd Nelson, Emilio Estevez, Ally Sheedy",
+        vibe: "Raw, funny, deeply relatable Brat Pack chemistry.",
+        appeal: 9.5,
+        cultural: 9.6
       },
       {
         id: "pink_floyd_wall",
@@ -477,21 +298,17 @@
         year: 1982,
         runtimeMin: 95,
         director: "Alan Parker",
-        category: "classic",
-        eighties: true,
-        music: true,
-        tags: ["Rock Opera", "Surreal Animation", "80s Cult", "Under 2h"],
-        moods: ["stylish", "intense", "quick"],
-        vibeBadge: "Surreal Rock Opera",
-        hook: "A hypnotic audiovisual trip fusing Pink Floyd's legendary album with haunting animation.",
-        summary: "Told almost entirely through Pink Floyd's music and vivid visual imagery, a burnt-out rock star locked in a Los Angeles hotel room revisits childhood loss, suffocating fame, and the metaphorical wall he has built around himself.",
-        actors: ["Bob Geldof", "Christine Hargreaves", "James Laurenson", "Eleanor David", "Bob Hoskins"],
-        actorsVibe: "Raw, hypnotic, nearly wordless physical presence. Bob Geldof channels haunted rockstar alienation with fierce intensity, letting Pink Floyd's towering music and Gerald Scarfe's hand-drawn animation carry the emotional punch.",
-        appealScore: 8.3,
-        appealText: "One-of-a-kind audiovisual experience with iconic guitar anthems, jaw-dropping surreal animation, and a brisk 95-minute runtime. Unforgettable with great sound.",
-        bestFor: "Late-night music lovers' mood when she wants bold, artistic atmosphere.",
-        culturalScore: 9.2,
-        culturalText: "The gold standard of rock cinema and feature-length visual albums; its marching hammers, hand-drawn animation, and anthems shaped music videos and visual storytelling forever."
+        group: "classics",
+        oneLiner: "Hypnotic rock opera and surreal animation",
+        reasons: [
+          "One-of-a-kind visual album powered by Pink Floyd's legendary music.",
+          "Haunting, jaw-dropping hand-drawn animation by Gerald Scarfe.",
+          "Brisk 95-minute audiovisual trip that set the gold standard for rock film."
+        ],
+        cast: "Bob Geldof, Bob Hoskins, Eleanor David",
+        vibe: "Haunted, raw, almost wordless rockstar intensity.",
+        appeal: 8.3,
+        cultural: 9.2
       },
       {
         id: "grease",
@@ -500,21 +317,17 @@
         year: 1978,
         runtimeMin: 110,
         director: "Randal Kleiser",
-        category: "dance",
-        travolta: true,
-        music: true,
-        tags: ["Musical", "Rom-Com", "50s Retro", "Under 2h"],
-        moods: ["feelgood", "quick"],
-        vibeBadge: "Sing-Along Retro Joy",
-        hook: "High-energy musical romance packed with unforgettable songs, leather jackets, and charm.",
-        summary: "After a breezy summer fling, wholesome transfer student Sandy unexpectedly arrives at the same 1950s high school as leather-jacketed greaser Danny, putting peer pressure and young romance to the test.",
-        actors: ["John Travolta", "Olivia Newton-John", "Stockard Channing", "Jeff Conaway"],
-        actorsVibe: "Playful, camp, and wildly charming. Travolta struts with cartoon-cool charisma, Olivia Newton-John brings radiant sweetness and powerhouse vocals, and Stockard Channing steals scenes as Rizzo.",
-        appealScore: 9.6,
-        appealText: "Zero-stress fun from minute one. Catchy dance numbers, iconic retro outfits, bubbly comedy, and a breezy runtime under two hours.",
-        bestFor: "Lighthearted date nights, singing along, and instant good moods.",
-        culturalScore: 9.0,
-        culturalText: "One of the biggest movie musicals of all time; its soundtrack broke chart records worldwide and became pop culture's ultimate vision of 1950s teen cool."
+        group: "classics",
+        oneLiner: "Pure sing-along joy and retro romance",
+        reasons: [
+          "Zero-stress date-night fun packed with catchy, iconic songs.",
+          "Playful 1950s outfits, leather jackets, and nonstop dance energy.",
+          "One of the biggest movie musicals ever made, under two hours."
+        ],
+        cast: "John Travolta, Olivia Newton-John, Stockard Channing",
+        vibe: "Electrifying retro chemistry and infectious theatrical fun.",
+        appeal: 9.6,
+        cultural: 9.0
       },
       {
         id: "saturday_night_fever",
@@ -523,182 +336,149 @@
         year: 1977,
         runtimeMin: 118,
         director: "John Badham",
-        category: "dance",
-        travolta: true,
-        music: true,
-        tags: ["Disco", "70s Brooklyn", "Coming-of-Age", "Under 2h"],
-        moods: ["emotional", "quick"],
-        vibeBadge: "Neon Disco Grit",
-        hook: "Iconic Bee Gees disco choreography wrapped around a surprisingly raw Brooklyn drama.",
-        summary: "Trapped in a dead-end paint store job and tense family life in Brooklyn, nineteen-year-old Tony Manero lives for Saturday nights, when his electric dance moves make him king of the local disco floor.",
-        actors: ["John Travolta", "Karen Lynn Gorney", "Barry Miller", "Donna Pescow"],
-        actorsVibe: "Magnetically raw 1970s street energy. Young Travolta is mesmerizing under the disco ball and unexpectedly tender and restless off the dance floor.",
-        appealScore: 8.4,
-        appealText: "Killer Bee Gees anthems, unforgettable dance sequences, bold 70s style, and way more emotional depth than people expect from a disco classic.",
-        bestFor: "Nights for iconic music and vintage 70s atmosphere with real drama.",
-        culturalScore: 9.2,
-        culturalText: "Turned disco into a global phenomenon, spawned one of the best-selling soundtracks in history, and made the white suit dance pose immortal."
+        group: "classics",
+        oneLiner: "Bee Gees disco icons meets raw 70s Brooklyn",
+        reasons: [
+          "Unbeatable Bee Gees soundtrack and hypnotic dance-floor choreography.",
+          "Surprisingly gritty, heartfelt coming-of-age drama beneath the neon lights.",
+          "Launched disco worldwide and made the white suit pose immortal."
+        ],
+        cast: "John Travolta, Karen Lynn Gorney, Barry Miller",
+        vibe: "Raw 1970s street edge with magnetic dance-floor charisma.",
+        appeal: 8.4,
+        cultural: 9.2
       },
       {
         id: "sw_4",
         order: 9,
-        title: "Star Wars: Episode IV - A New Hope",
+        title: "Star Wars: Ep IV - A New Hope",
         shortLabel: "Ep IV",
         year: 1977,
         runtimeMin: 121,
         director: "George Lucas",
-        category: "starwars",
-        series: "starwars",
-        seriesStep: 1,
-        seriesTotal: 6,
-        era: "Original Trilogy",
-        tags: ["Space Opera", "SW Watch #1", "Adventure", "Iconic Score"],
-        moods: ["scifi", "feelgood"],
-        vibeBadge: "Pure Galactic Adventure",
-        hook: "Where the saga begins: farm boy, fearless princess, smooth smuggler, and lightsabers.",
-        summary: "On a distant desert planet, a restless farm boy discovers a princess's distress call hidden inside a droid, launching him with a Jedi mentor and a cynical smuggler into a daring rebellion against an empire.",
-        actors: ["Mark Hamill", "Harrison Ford", "Carrie Fisher", "Alec Guinness", "Peter Cushing", "James Earl Jones"],
-        actorsVibe: "Lightning-in-a-bottle trio chemistry. Mark Hamill brings earnest wonder, Carrie Fisher delivers sharp-tongued leadership, and Harrison Ford oozes roguish charm as Han Solo.",
-        appealScore: 9.3,
-        appealText: "Fast, funny, cozy-retro sci-fi adventure with instant character charm and John Williams's legendary music. Way breezier and more fun than newcomers expect.",
-        bestFor: "Kicking off the Star Wars journey with pure escapist magic.",
-        culturalScore: 10.0,
-        culturalText: "Created the modern summer blockbuster, transformed special effects and sound design forever, and built the single most recognizable mythology in modern pop culture."
+        group: "starwars",
+        swStep: 1,
+        badge: "Star Wars 1/6",
+        oneLiner: "Where the galactic saga begins",
+        reasons: [
+          "Fast, funny, escapist sci-fi with lightsabers, droids, and instant charm.",
+          "John Williams's iconic score and timeless adventure-trio chemistry.",
+          "The film that invented the modern blockbuster and shaped pop culture."
+        ],
+        cast: "Mark Hamill, Harrison Ford, Carrie Fisher, Alec Guinness",
+        vibe: "Fearless wit, wide-eyed wonder, and roguish Han Solo swagger.",
+        appeal: 9.3,
+        cultural: 10.0
       },
       {
         id: "sw_5",
         order: 10,
-        title: "Star Wars: Episode V - The Empire Strikes Back",
+        title: "Star Wars: Ep V - Empire Strikes Back",
         shortLabel: "Ep V",
         year: 1980,
         runtimeMin: 124,
         director: "Irvin Kershner",
-        category: "starwars",
-        series: "starwars",
-        seriesStep: 2,
-        seriesTotal: 6,
-        prereqId: "sw_4",
-        era: "Original Trilogy",
-        tags: ["Peak Sequel", "SW Watch #2", "Romance Banter", "Yoda"],
-        moods: ["scifi", "emotional", "intense"],
-        vibeBadge: "Mythic Stakes & Romance",
-        hook: "The crown jewel of Star Wars: sizzling banter, Yoda's wisdom, and cinema's greatest twist.",
-        summary: "With the Empire relentlessly pursuing the scattered rebels across icy plains and asteroid fields, Luke seeks out a mysterious Jedi master in a misty swamp while Han and Leia race toward an uncertain haven.",
-        actors: ["Mark Hamill", "Harrison Ford", "Carrie Fisher", "Billy Dee Williams", "Frank Oz"],
-        actorsVibe: "Witty, electric, and deeper. Han and Leia's bickering-to-romance chemistry sizzles, Frank Oz makes Yoda genuinely soulful, and Billy Dee Williams adds smooth Cloud City swagger.",
-        appealScore: 9.7,
-        appealText: "Top-tier romantic tension, awesome snow battles, adorable and wise Yoda, the Imperial March, and breathtaking cliffhanger energy. Universally loved.",
-        bestFor: "When she wants the absolute peak of the entire Star Wars saga.",
-        culturalScore: 10.0,
-        culturalText: "Set the benchmark for darker, smarter sequels and delivered arguably the most famous plot twist in film history."
+        group: "starwars",
+        swStep: 2,
+        badge: "Star Wars 2/6",
+        oneLiner: "The crown jewel of the entire saga",
+        reasons: [
+          "Electric Han and Leia romance banter plus Yoda's timeless wisdom.",
+          "Epic snow battles, the Imperial March, and higher emotional stakes.",
+          "Widely hailed as the greatest sequel and plot twist in film history."
+        ],
+        cast: "Mark Hamill, Harrison Ford, Carrie Fisher, Billy Dee Williams",
+        vibe: "Sizzling romantic tension, cooler swagger, and mythic gravity.",
+        appeal: 9.7,
+        cultural: 10.0
       },
       {
         id: "sw_6",
         order: 11,
-        title: "Star Wars: Episode VI - Return of the Jedi",
+        title: "Star Wars: Ep VI - Return of the Jedi",
         shortLabel: "Ep VI",
         year: 1983,
         runtimeMin: 131,
         director: "Richard Marquand",
-        category: "starwars",
-        series: "starwars",
-        seriesStep: 3,
-        seriesTotal: 6,
-        prereqId: "sw_5",
-        era: "Original Trilogy",
-        tags: ["Grand Finale", "SW Watch #3", "Ewoks", "Redemption"],
-        moods: ["scifi", "feelgood", "emotional"],
-        vibeBadge: "Triumphant Trilogy Finale",
-        hook: "Daring desert rescue, forest chases, and a deeply emotional final showdown.",
-        summary: "Opening with an audacious rescue plan at a desert palace, the rebel heroes unite for a decisive battle against the Empire's newest threat while Luke prepares for a deeply personal final confrontation.",
-        actors: ["Mark Hamill", "Harrison Ford", "Carrie Fisher", "Billy Dee Williams", "Ian McDiarmid"],
-        actorsVibe: "Confident, heartfelt, and heroic. Luke returns poised and powerful, Leia shines as a fearless icon, and Ian McDiarmid brings deliciously sinister gravitas.",
-        appealScore: 9.1,
-        appealText: "Fun opening heist, high-speed forest chases, cute Ewoks, grand space battles, and a deeply satisfying emotional wrap-up to the original trio's arc.",
-        bestFor: "Completing the Original Trilogy before rewinding to see how it all began.",
-        culturalScore: 9.3,
-        culturalText: "Capped cinema's most iconic trilogy with unforgettable practical creatures and miniature space battles that defined generations of sci-fi."
+        group: "starwars",
+        swStep: 3,
+        badge: "Star Wars 3/6",
+        oneLiner: "Triumphant Original Trilogy finale",
+        reasons: [
+          "Thrilling desert rescue opening, speeder chases, and huge space battles.",
+          "Deeply rewarding emotional conclusion for Luke, Leia, and Han.",
+          "Peak practical creatures and miniatures that capped cinema's top trilogy."
+        ],
+        cast: "Mark Hamill, Harrison Ford, Carrie Fisher, Ian McDiarmid",
+        vibe: "Confident, heroic, and heartfelt to the final frame.",
+        appeal: 9.1,
+        cultural: 9.3
       },
       {
         id: "sw_1",
         order: 12,
-        title: "Star Wars: Episode I - The Phantom Menace",
+        title: "Star Wars: Ep I - The Phantom Menace",
         shortLabel: "Ep I",
         year: 1999,
         runtimeMin: 136,
         director: "George Lucas",
-        category: "starwars",
-        series: "starwars",
-        seriesStep: 4,
-        seriesTotal: 6,
-        prereqId: "sw_6",
-        era: "Prequel Trilogy",
-        tags: ["Prequel Start", "SW Watch #4", "Darth Maul", "Podracing"],
-        moods: ["scifi"],
-        vibeBadge: "Regal Worlds & Lightsabers",
-        hook: "Rewind to the golden era of the Jedi, lavish costumes, podracing, and Duel of the Fates.",
-        summary: "Decades before Episode IV, two Jedi knights protecting a young planetary queen uncover a hidden threat rising in the Republic and meet a remarkably gifted boy on a desert world.",
-        actors: ["Liam Neeson", "Ewan McGregor", "Natalie Portman", "Jake Lloyd", "Ian McDiarmid", "Ray Park"],
-        actorsVibe: "Noble, polished, and adventurous. Liam Neeson brings calm wisdom, young Ewan McGregor adds crisp wit, Natalie Portman radiates regal poise, and Ray Park's Darth Maul is pure menace.",
-        appealScore: 8.0,
-        appealText: "Gorgeous royal costumes, exhilarating podracing spectacle, lush worlds, and one of the coolest lightsaber duels and choral themes in movie history.",
-        bestFor: "Starting the prequel backstory after finishing Episodes IV to VI.",
-        culturalScore: 8.7,
-        culturalText: "One of the most anticipated releases in cinema history; pushed digital visual effects forward and kicked off the prequel era's massive pop-culture footprint."
+        group: "starwars",
+        swStep: 4,
+        badge: "Star Wars 4/6",
+        oneLiner: "Prequel origins, lush worlds, Darth Maul",
+        reasons: [
+          "Rewinds to the golden age of the Jedi with lavish royal costumes.",
+          "High-speed podracing and one of cinema's greatest lightsaber duels.",
+          "Features John Williams's iconic 'Duel of the Fates' choral theme."
+        ],
+        cast: "Liam Neeson, Ewan McGregor, Natalie Portman, Ray Park",
+        vibe: "Calm Jedi gravitas, regal poise, and razor-sharp menace.",
+        appeal: 8.0,
+        cultural: 8.7
       },
       {
         id: "sw_2",
         order: 13,
-        title: "Star Wars: Episode II - Attack of the Clones",
+        title: "Star Wars: Ep II - Attack of the Clones",
         shortLabel: "Ep II",
         year: 2002,
         runtimeMin: 142,
         director: "George Lucas",
-        category: "starwars",
-        series: "starwars",
-        seriesStep: 5,
-        seriesTotal: 6,
-        prereqId: "sw_1",
-        era: "Prequel Trilogy",
-        tags: ["Space Noir", "SW Watch #5", "Forbidden Romance", "Clone Wars"],
-        moods: ["scifi", "emotional"],
-        vibeBadge: "Sci-Fi Mystery & Romance",
-        hook: "Obi-Wan plays space detective while forbidden romance unfolds on Italian-lake planets.",
-        summary: "Ten years later, with the galaxy inching toward civil war, Obi-Wan investigates a shadowy assassination plot across stormy ocean worlds while Anakin protects Senator Padme Amidala.",
-        actors: ["Ewan McGregor", "Hayden Christensen", "Natalie Portman", "Christopher Lee", "Samuel L. Jackson"],
-        actorsVibe: "Suave noir meets melodramatic passion. Ewan McGregor owns every scene as witty detective Obi-Wan, Natalie Portman brings bold glamour, and Hayden Christensen plays intense restlessness.",
-        appealScore: 7.8,
-        appealText: "Dreamy romantic scenery, mystery-thriller subplots, a huge arena battle, and Yoda finally showing his lightsaber skills. Crucial setup for Episode III.",
-        bestFor: "Building the emotional stakes right before the Episode III climax.",
-        culturalScore: 8.2,
-        culturalText: "The first major blockbuster shot entirely on digital cameras, transforming Hollywood production while launching the beloved Clone Wars era."
+        group: "starwars",
+        swStep: 5,
+        badge: "Star Wars 5/6",
+        oneLiner: "Space-detective noir and forbidden romance",
+        reasons: [
+          "Obi-Wan shines as a witty space detective tracking a galaxy-wide plot.",
+          "Dreamy Italian-lake scenery, arena spectacle, and Yoda's lightsaber debut.",
+          "Essential emotional setup that makes Episode III hit twice as hard."
+        ],
+        cast: "Ewan McGregor, Natalie Portman, Hayden Christensen",
+        vibe: "Suave noir wit paired with intense, tragic romance.",
+        appeal: 7.8,
+        cultural: 8.2
       },
       {
         id: "sw_3",
         order: 14,
-        title: "Star Wars: Episode III - Revenge of the Sith",
+        title: "Star Wars: Ep III - Revenge of the Sith",
         shortLabel: "Ep III",
         year: 2005,
         runtimeMin: 140,
         director: "George Lucas",
-        category: "starwars",
-        series: "starwars",
-        seriesStep: 6,
-        seriesTotal: 6,
-        prereqId: "sw_2",
-        era: "Prequel Trilogy",
-        tags: ["Tragic Climax", "SW Watch #6", "Operatic", "Peak Prequel"],
-        moods: ["scifi", "intense", "emotional"],
-        vibeBadge: "Operatic Tragic Finale",
-        hook: "Heartbreaking, fiery climax that connects the entire six-film George Lucas saga.",
-        summary: "As the Clone Wars reach a breaking point, political manipulation closes in on the Republic and Anakin faces agonizing choices that tie the prequel trilogy directly into Episode IV.",
-        actors: ["Ewan McGregor", "Hayden Christensen", "Natalie Portman", "Ian McDiarmid", "Samuel L. Jackson"],
-        actorsVibe: "Raw, Shakespearean, and electric. Ewan McGregor delivers heartbreaking devotion, Hayden Christensen leans fully into fiery tragedy, and Ian McDiarmid delivers unforgettable scheming.",
-        appealScore: 9.2,
-        appealText: "Gripping opening space rescue, nonstop emotional weight, jaw-dropping volcanic duel, and massive tragic payoff that hits twice as hard after watching IV to VI first.",
-        bestFor: "The grand finale night of the George Lucas 6-movie Star Wars saga.",
-        culturalScore: 9.4,
-        culturalText: "Celebrated as the emotional keystone of the prequel trilogy, uniting the 6-film saga and spawning more iconic internet quotes than almost any 2000s blockbuster."
+        group: "starwars",
+        swStep: 6,
+        badge: "Star Wars 6/6",
+        oneLiner: "Operatic, fiery climax to the 6-film saga",
+        reasons: [
+          "Non-stop emotional weight and a jaw-dropping volcanic finale.",
+          "Ties the prequel story straight into Episode IV with huge payoff.",
+          "Peak prequel drama packed with endlessly quoted moments."
+        ],
+        cast: "Ewan McGregor, Hayden Christensen, Natalie Portman, Ian McDiarmid",
+        vibe: "Raw, Shakespearean heartbreak and dark operatic intensity.",
+        appeal: 9.2,
+        cultural: 9.4
       },
       {
         id: "kill_bill_1",
@@ -707,191 +487,131 @@
         year: 2003,
         runtimeMin: 111,
         director: "Quentin Tarantino",
-        category: "tarantino",
+        group: "tarantino",
         series: "kill_bill",
-        seriesStep: 1,
-        seriesTotal: 2,
-        tags: ["Martial Arts", "Revenge", "Anime Sequence", "Under 2h"],
-        moods: ["stylish", "intense", "quick"],
-        vibeBadge: "Neon Katana Adrenaline",
-        hook: "Hyper-stylized martial arts revenge with killer fashion, swords, and pure kinetic flair.",
-        summary: "Waking from a four-year coma after a brutal wedding-day betrayal, a lethal former assassin known as The Bride travels to Japan with a custom katana to cross names off her revenge list.",
-        actors: ["Uma Thurman", "Lucy Liu", "Vivica A. Fox", "Daryl Hannah", "Sonny Chiba", "Chiaki Kuriyama"],
-        actorsVibe: "Unstoppable badass elegance. Uma Thurman brings razor-sharp grit and presence in the yellow jumpsuit, facing off against Lucy Liu's icy, commanding samurai poise.",
-        appealScore: 9.1,
-        appealText: "Dazzling color palettes, jaw-dropping fight choreography, an anime origin chapter, and an eclectic soundtrack. Fast-paced and relentlessly stylish (stylized action violence).",
-        bestFor: "Adrenaline nights when she wants fierce energy and unforgettable visuals.",
-        culturalScore: 9.2,
-        culturalText: "Redefined modern female-led action cinema, blended kung fu, anime, and grindhouse cinema into mainstream culture, and turned The Bride's yellow tracksuit into a costume icon."
+        badge: "Part 1 of 2",
+        oneLiner: "Neon katana action, anime flair, iconic style",
+        reasons: [
+          "Hyper-stylized martial arts choreography and bold color palettes.",
+          "Unforgettable anime backstory sequence and genre-bending soundtrack.",
+          "Redefined female-led action cinema and made the yellow jumpsuit iconic."
+        ],
+        cast: "Uma Thurman, Lucy Liu, Vivica A. Fox, Daryl Hannah",
+        vibe: "Fierce, razor-sharp elegance and relentless badassery.",
+        appeal: 9.1,
+        cultural: 9.2
       }
     ];
 
     const VALID_IDS = new Set(MOVIES.map(m => m.id));
-
+    const STORAGE_KEY = "gf_movie_watchlist_v2";
     const DEFAULT_STATE = {
       top3: ["kill_bill_2"],
       watched: ["kill_bill_1"],
-      ratings: {},
-      tonightId: null
+      ratings: {}
     };
 
-    const FILTERS = [
-      { id: "all", label: "All Unwatched" },
-      { id: "non_sw", label: "Classics & Tarantino" },
-      { id: "starwars", label: "Star Wars 4-6 -> 1-3" },
+    const TABS = [
+      { id: "all", label: "All" },
+      { id: "classics", label: "Classics" },
       { id: "tarantino", label: "Tarantino" },
-      { id: "music", label: "Music & Dance" },
-      { id: "under2h", label: "Under 2h" },
-      { id: "seen_only", label: "Already Seen" }
+      { id: "starwars", label: "Star Wars" },
+      { id: "under2h", label: "Under 2h" }
     ];
 
-    const MOODS = [
-      { id: "feelgood", title: "Feel-Good & Fun", desc: "Songs, laughs, warmth, zero stress" },
-      { id: "stylish", title: "Stylish & Cool", desc: "Iconic dialogue, art, Tarantino flair" },
-      { id: "scifi", title: "Epic Sci-Fi Saga", desc: "Star Wars in pure 4-6 then 1-3 order" },
-      { id: "emotional", title: "Big Feels & Drama", desc: "Heart, romance, coming-of-age, payoff" },
-      { id: "quick", title: "Quick Watch (< 2h)", desc: "Punchy picks under two hours" }
-    ];
-
-    const STORAGE_KEY = "gf_movie_watchlist_v2";
-
-    function sanitizePersisted(raw) {
+    function sanitize(raw) {
       const watched = Array.isArray(raw.watched)
         ? [...new Set(raw.watched.filter(id => VALID_IDS.has(id)))]
         : DEFAULT_STATE.watched.slice();
-      const watchedSet = new Set(watched);
+      const wSet = new Set(watched);
       const top3 = Array.isArray(raw.top3)
-        ? [...new Set(raw.top3.filter(id => VALID_IDS.has(id) && !watchedSet.has(id)))].slice(0, 3)
-        : DEFAULT_STATE.top3.filter(id => !watchedSet.has(id));
+        ? [...new Set(raw.top3.filter(id => VALID_IDS.has(id) && !wSet.has(id)))].slice(0, 3)
+        : DEFAULT_STATE.top3.filter(id => !wSet.has(id));
       const ratings = raw.ratings && typeof raw.ratings === "object" ? { ...raw.ratings } : {};
-      const tonightId = raw.tonightId && VALID_IDS.has(raw.tonightId) && !watchedSet.has(raw.tonightId) ? raw.tonightId : null;
-      return { top3, watched, ratings, tonightId };
+      return { top3, watched, ratings };
     }
 
-    function decodeHashState() {
+    function decodeHash() {
       try {
-        const h = window.location.hash || "";
-        const match = h.match(/#s=([A-Za-z0-9_-]+)/);
-        if (!match) return null;
-        const b64 = match[1].replace(/-/g, "+").replace(/_/g, "/");
+        const m = (window.location.hash || "").match(/#s=([A-Za-z0-9_-]+)/);
+        if (!m) return null;
+        const b64 = m[1].replace(/-/g, "+").replace(/_/g, "/");
         const padded = b64 + "===".slice((b64.length + 3) % 4);
-        const json = decodeURIComponent(escape(atob(padded)));
-        const obj = JSON.parse(json);
-        return sanitizePersisted({
-          top3: obj.t,
-          watched: obj.w,
-          ratings: obj.r,
-          tonightId: obj.n
-        });
+        const obj = JSON.parse(decodeURIComponent(escape(atob(padded))));
+        return sanitize({ top3: obj.t, watched: obj.w, ratings: obj.r });
       } catch (_) {
         return null;
       }
     }
 
-    function encodeHashState() {
-      const payload = {
-        t: state.top3,
-        w: state.watched,
-        r: state.ratings,
-        n: state.tonightId
-      };
-      const json = JSON.stringify(payload);
+    function encodeHash() {
+      const json = JSON.stringify({ t: state.top3, w: state.watched, r: state.ratings });
       const b64 = btoa(unescape(encodeURIComponent(json))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
       return "#s=" + b64;
     }
 
-    function loadInitialState() {
-      const fromHash = decodeHashState();
-      if (fromHash) return fromHash;
+    function loadState() {
+      const h = decodeHash();
+      if (h) return h;
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) return sanitizePersisted(JSON.parse(raw));
+        if (raw) return sanitize(JSON.parse(raw));
       } catch (_) {}
-      return sanitizePersisted(DEFAULT_STATE);
+      return sanitize(DEFAULT_STATE);
     }
 
     function saveState() {
-      const data = {
-        top3: state.top3,
-        watched: state.watched,
-        ratings: state.ratings,
-        tonightId: state.tonightId
-      };
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          top3: state.top3,
+          watched: state.watched,
+          ratings: state.ratings
+        }));
       } catch (_) {}
     }
 
-    const init = loadInitialState();
+    const init = loadState();
     const state = {
-      filter: "all",
-      mood: null,
-      sort: "curated",
-      view: "grid",
+      tab: "all",
       top3: init.top3,
       watched: init.watched,
       ratings: init.ratings,
-      tonightId: init.tonightId,
-      modalId: null,
-      moodOpen: false,
-      pickerCardId: null,
+      sheetId: null,
+      slotPickerId: null,
       dragId: null
     };
 
     let toastTimer = null;
-    function showToast(msg) {
-      const el = document.getElementById("toastBar");
+    function toast(msg) {
+      const el = document.getElementById("toast");
       el.textContent = msg;
       el.classList.remove("hidden");
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.add("hidden"), 2600);
+      toastTimer = setTimeout(() => el.classList.add("hidden"), 2300);
     }
 
-    function formatRuntime(mins) {
+    function fmtTime(mins) {
       const h = Math.floor(mins / 60);
       const m = mins % 60;
       return `${h}h ${m < 10 ? "0" + m : m}m`;
     }
 
     function getMovie(id) { return MOVIES.find(m => m.id === id); }
-    function isWatched(id) { return state.watched.includes(id); }
-    function getTop3Index(id) { return state.top3.indexOf(id); }
-    function isInTop3(id) { return state.top3.includes(id); }
+    function isSeen(id) { return state.watched.includes(id); }
+    function top3Idx(id) { return state.top3.indexOf(id); }
 
-    function isPrereqLocked(movie) {
-      return Boolean(movie.prereqId && !isWatched(movie.prereqId));
-    }
-
-    function getNextStarWars() {
-      const swList = MOVIES.filter(m => m.series === "starwars").sort((a, b) => a.seriesStep - b.seriesStep);
-      return swList.find(m => !isWatched(m.id)) || null;
-    }
-
-    function getUnwatchedNotInTop3() {
-      return MOVIES.filter(m => !isWatched(m.id) && !isInTop3(m.id)).sort((a, b) => a.order - b.order);
-    }
-
-    function placeInTop3(id, slotIdx = null) {
-      if (isWatched(id)) {
-        state.watched = state.watched.filter(x => x !== id);
-      }
+    function setTop3(id, slotIdx = null) {
+      if (isSeen(id)) state.watched = state.watched.filter(x => x !== id);
       const next = state.top3.filter(x => x !== id);
       if (slotIdx !== null && slotIdx >= 0 && slotIdx <= 2) {
-        if (slotIdx >= next.length) {
-          next.push(id);
-        } else {
-          // Insert at slotIdx, bumping any 4th movie back to For Later
-          next.splice(slotIdx, 0, id);
-        }
+        if (slotIdx >= next.length) next.push(id);
+        else next.splice(slotIdx, 0, id);
       } else {
-        if (next.length < 3) {
-          next.push(id);
-        } else {
-          next[2] = id;
-        }
+        if (next.length < 3) next.push(id);
+        else next[2] = id;
       }
       state.top3 = next.slice(0, 3);
-      state.pickerCardId = null;
+      state.slotPickerId = null;
       saveState();
   
     const THEME_KEY = "gf_movie_theme_v1";
@@ -904,7 +624,7 @@
       let mode = "dark";
       try { mode = localStorage.getItem(THEME_KEY) || "dark"; } catch (_) {}
       applyTheme(mode);
-      document.getElementById("themeToggleBtn").addEventListener("click", () => {
+      document.getElementById("themeBtn").addEventListener("click", () => {
         const next = document.documentElement.classList.contains("light") ? "dark" : "light";
         try { localStorage.setItem(THEME_KEY, next); } catch (_) {}
         applyTheme(next);
@@ -912,601 +632,335 @@
     })();
 
     render();
-      if (state.modalId === id) renderModalBody(id);
-      const rank = state.top3.indexOf(id) + 1;
-      showToast(`${getMovie(id).title} set to #${rank} Up Next`);
+      if (state.sheetId === id) renderSheet(id);
+      toast(`${getMovie(id).title} set to #${state.top3.indexOf(id) + 1}`);
     }
 
-    function removeFromTop3(id) {
-      if (!isInTop3(id)) return;
+    function removeTop3(id) {
       state.top3 = state.top3.filter(x => x !== id);
       saveState();
       render();
-      if (state.modalId === id) renderModalBody(id);
-      showToast(`Moved ${getMovie(id).title} to For Later`);
+      if (state.sheetId === id) renderSheet(id);
     }
 
-    function moveTop3(idx, dir) {
+    function swapTop3(idx, dir) {
       const target = idx + dir;
       if (idx < 0 || target < 0 || idx >= state.top3.length || target >= state.top3.length) return;
-      const copy = state.top3.slice();
-      const tmp = copy[idx];
-      copy[idx] = copy[target];
-      copy[target] = tmp;
-      state.top3 = copy;
+      const arr = state.top3.slice();
+      [arr[idx], arr[target]] = [arr[target], arr[idx]];
+      state.top3 = arr;
       saveState();
       render();
     }
 
-    function toggleWatched(id) {
-      if (isWatched(id)) {
+    function toggleSeen(id) {
+      if (isSeen(id)) {
         state.watched = state.watched.filter(x => x !== id);
-        showToast(`Moved ${getMovie(id).title} back to For Later`);
+        toast(`Moved ${getMovie(id).title} back to watchlist`);
       } else {
         state.watched = [...state.watched, id];
         state.top3 = state.top3.filter(x => x !== id);
-        if (state.tonightId === id) state.tonightId = null;
-        showToast(`Marked ${getMovie(id).title} as Seen`);
+        toast(`Marked ${getMovie(id).title} as seen`);
       }
       saveState();
       render();
-      if (state.modalId === id) renderModalBody(id);
-    }
-
-    function setTonight(id) {
-      state.tonightId = id;
-      saveState();
-      render();
-      if (state.modalId) renderModalBody(state.modalId);
+      if (state.sheetId === id) renderSheet(id);
     }
 
     function setRating(id, stars) {
       state.ratings[id] = state.ratings[id] === stars ? 0 : stars;
-      if (state.ratings[id] > 0 && !isWatched(id)) {
+      if (state.ratings[id] > 0 && !isSeen(id)) {
         state.watched = [...state.watched, id];
         state.top3 = state.top3.filter(x => x !== id);
       }
       saveState();
       render();
-      if (state.modalId === id) renderModalBody(id);
+      if (state.sheetId === id) renderSheet(id);
     }
 
-    function copyShareUrl() {
-      const hash = encodeHashState();
-      try {
-        window.history.replaceState(null, "", hash);
-      } catch (_) {}
-      const base = window.location.href.split("#")[0];
-      const fullUrl = base + hash;
+    function shareOrder() {
+      const hash = encodeHash();
+      try { window.history.replaceState(null, "", hash); } catch (_) {}
+      const url = window.location.href.split("#")[0] + hash;
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(fullUrl).then(() => {
-          showToast("Share link copied! Paste in WhatsApp.");
-        }).catch(() => fallbackCopy(fullUrl));
+        navigator.clipboard.writeText(url).then(() => toast("Link copied for WhatsApp")).catch(() => fallbackCopy(url));
       } else {
-        fallbackCopy(fullUrl);
+        fallbackCopy(url);
       }
     }
 
-    function fallbackCopy(text) {
+    function fallbackCopy(url) {
       const ta = document.createElement("textarea");
-      ta.value = text;
+      ta.value = url;
       ta.style.position = "fixed";
       ta.style.opacity = "0";
       document.body.appendChild(ta);
       ta.select();
-      try {
-        document.execCommand("copy");
-        showToast("Share link copied! Paste in WhatsApp.");
-      } catch (_) {
-        showToast("Updated URL in address bar. Copy it to share!");
-      }
+      try { document.execCommand("copy"); toast("Link copied for WhatsApp"); }
+      catch (_) { toast("Copy the URL from your address bar"); }
       document.body.removeChild(ta);
     }
 
-    function getFilteredLaterMovies() {
-      if (state.filter === "seen_only") return [];
-
-      let list = MOVIES.filter(m => {
-        if (isWatched(m.id)) return false;
-        // On default All Unwatched view with no mood active, exclude Top 3 from For Later so there is zero duplication
-        if (state.filter === "all" && !state.mood && isInTop3(m.id)) return false;
-
-        if (state.filter === "non_sw" && m.category === "starwars") return false;
-        if (state.filter === "starwars" && m.category !== "starwars") return false;
-        if (state.filter === "tarantino" && m.category !== "tarantino") return false;
-        if (state.filter === "music" && !m.music) return false;
-        if (state.filter === "under2h" && m.runtimeMin >= 120) return false;
-        if (state.mood && !m.moods.includes(state.mood)) return false;
-        return true;
-      });
-
-      list = list.slice();
-      if (state.sort === "curated") list.sort((a, b) => a.order - b.order);
-      else if (state.sort === "shortest") list.sort((a, b) => a.runtimeMin - b.runtimeMin);
-      else if (state.sort === "longest") list.sort((a, b) => b.runtimeMin - a.runtimeMin);
-      else if (state.sort === "appeal") list.sort((a, b) => b.appealScore - a.appealScore);
-      else if (state.sort === "cultural") list.sort((a, b) => b.culturalScore - a.culturalScore);
-      else if (state.sort === "year") list.sort((a, b) => a.year - b.year);
-      return list;
-    }
-
-    function renderStats() {
-      const total = MOVIES.length;
-      const watchedCount = state.watched.length;
-      const pct = Math.round((watchedCount / total) * 100);
-      const minsLeft = MOVIES.filter(m => !isWatched(m.id)).reduce((acc, m) => acc + m.runtimeMin, 0);
-      const nextSW = getNextStarWars();
-
-      document.getElementById("statWatched").textContent = `${watchedCount} / ${total}`;
-      document.getElementById("statTop3").textContent = `${state.top3.length} / 3 set`;
-      document.getElementById("statTimeLeft").textContent = minsLeft > 0 ? formatRuntime(minsLeft) : "All Done!";
-      document.getElementById("statNextSW").textContent = nextSW ? `${nextSW.shortLabel}: ${nextSW.title.split(" - ")[1]}` : "Saga Complete!";
-      document.getElementById("progressPct").textContent = `${pct}%`;
-      document.getElementById("progressFill").style.width = `${pct}%`;
-    }
-
-    function renderTonightBanner() {
-      const banner = document.getElementById("tonightBanner");
-      if (!state.tonightId) {
-        banner.classList.add("hidden");
-        return;
-      }
-      const m = getMovie(state.tonightId);
-      if (!m) {
-        banner.classList.add("hidden");
-        return;
-      }
-      banner.classList.remove("hidden");
-      document.getElementById("tonightImg").src = POSTERS[m.id];
-      document.getElementById("tonightImg").alt = m.title;
-      document.getElementById("tonightTitle").textContent = m.title;
-      document.getElementById("tonightMeta").textContent = `${m.year} | ${formatRuntime(m.runtimeMin)} | ${m.vibeBadge} | Appeal ${m.appealScore}/10`;
-    }
-
     function renderTop3() {
-      const section = document.getElementById("top3Section");
-      section.classList.toggle("hidden", state.filter === "seen_only");
-      const container = document.getElementById("top3Slots");
-      const available = getUnwatchedNotInTop3();
-      const slotLabels = ["#1 Next Up", "#2 After That", "#3 Third Up"];
+      const grid = document.getElementById("top3Grid");
+      const pool = MOVIES.filter(m => !isSeen(m.id) && top3Idx(m.id) === -1).sort((a, b) => a.order - b.order);
 
-      container.innerHTML = [0, 1, 2].map(idx => {
-        const movieId = state.top3[idx];
-        if (!movieId) {
+      grid.innerHTML = [0, 1, 2].map(idx => {
+        const id = state.top3[idx];
+        if (!id) {
           return `
-            <div class="top3-slot rounded-xl border-2 border-dashed border-[var(--border)] bg-[var(--content)] p-3.5 flex flex-col justify-between gap-3 min-h-[146px] transition" data-slot="${idx}">
+            <div class="slot-zone apple-ease rounded-2xl border border-dashed border-[var(--border)] bg-[var(--card)]/50 p-4 flex flex-col justify-between gap-4 min-h-[132px]" data-slot="${idx}">
               <div class="flex items-center justify-between">
-                <span class="px-2 py-0.5 rounded-md text-xs font-bold bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)]">${slotLabels[idx]}</span>
-                <span class="text-xs text-[var(--muted-foreground)]">Open slot</span>
+                <span class="text-2xl font-bold tracking-tight text-[var(--muted-foreground)]/50 leading-none">${idx + 1}</span>
+                <span class="text-xs text-[var(--muted-foreground)]">Next up</span>
               </div>
-              <div class="space-y-2">
-                <div class="text-xs text-[var(--muted-foreground)]">Drop a poster here or pick right now:</div>
-                <select class="slot-pick-select w-full px-2.5 py-2 rounded-lg text-xs bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] cursor-pointer" data-slot="${idx}">
-                  <option value="">+ Choose movie for #${idx + 1}...</option>
-                  ${available.map(m => `<option value="${m.id}">${m.title} (${formatRuntime(m.runtimeMin)})</option>`).join("")}
-                </select>
-              </div>
+              <select class="slot-select w-full px-3 py-2 rounded-xl text-xs bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)] cursor-pointer outline-none focus:border-[var(--primary)]" data-slot="${idx}">
+                <option value="">Choose #${idx + 1} movie...</option>
+                ${pool.map(m => `<option value="${m.id}">${m.title} (${fmtTime(m.runtimeMin)})</option>`).join("")}
+              </select>
             </div>
           `;
         }
 
-        const m = getMovie(movieId);
+        const m = getMovie(id);
         return `
-          <div class="top3-slot rounded-xl border-2 ${idx === 0 ? "border-[var(--primary)]" : "border-[var(--border)]"} bg-[var(--content)] p-3 flex flex-col justify-between gap-2.5 transition" draggable="true" data-slot="${idx}" data-movie-id="${m.id}">
-            <div class="flex items-start gap-3 min-w-0">
-              <img src="${POSTERS[m.id]}" alt="${m.title}" data-open="${m.id}" class="w-14 aspect-[2/3] rounded-lg object-cover border border-[var(--border)] shrink-0 cursor-pointer" />
-              <div class="min-w-0 flex-1 space-y-1">
-                <div class="flex items-center justify-between gap-1.5">
-                  <span class="px-2 py-0.5 rounded-md text-xs font-bold ${idx === 0 ? "bg-[var(--primary)] text-[var(--primary-foreground)]" : "bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]"}">${slotLabels[idx]}</span>
-                  <span class="text-xs font-mono text-[var(--muted-foreground)] tabular-nums">${formatRuntime(m.runtimeMin)}</span>
-                </div>
-                <button type="button" data-open="${m.id}" class="text-left block w-full font-bold text-sm leading-snug text-[var(--foreground)] hover:text-[var(--primary)] line-clamp-2 cursor-pointer">
+          <div draggable="true" data-slot="${idx}" data-movie-id="${m.id}" class="slot-zone apple-ease rounded-2xl border ${idx === 0 ? "border-[var(--primary)]/70" : "border-[var(--border)]"} bg-[var(--card)] p-3.5 flex flex-col justify-between gap-3">
+            <div class="flex items-start gap-3.5 min-w-0">
+              <div class="relative shrink-0 cursor-pointer" data-open="${m.id}">
+                <img src="${POSTERS[m.id]}" alt="${m.title}" class="w-14 aspect-[2/3] rounded-xl object-cover border border-[var(--card-border)] shadow-sm" />
+                <span class="absolute -top-2 -left-2 w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold shadow ${idx === 0 ? "bg-[var(--primary)] text-[var(--primary-foreground)]" : "bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]"}">${idx + 1}</span>
+              </div>
+              <div class="min-w-0 flex-1 pt-0.5">
+                <button type="button" data-open="${m.id}" class="text-left block w-full text-sm font-semibold text-[var(--foreground)] hover:text-[var(--primary)] transition line-clamp-1 cursor-pointer">
                   ${m.title}
                 </button>
-                <div class="text-xs text-[var(--muted-foreground)] truncate">${m.vibeBadge}</div>
+                <div class="text-xs text-[var(--muted-foreground)] mt-0.5 tabular-nums">
+                  ${m.year} &#183; ${fmtTime(m.runtimeMin)} &#183; <span class="text-[var(--primary)] font-medium">&#9733; ${m.appeal.toFixed(1)}</span>
+                </div>
+                <p class="text-xs text-[var(--muted-foreground)] mt-1.5 line-clamp-2 leading-relaxed">
+                  ${m.oneLiner}
+                </p>
               </div>
             </div>
 
-            <div class="flex items-center justify-between gap-1.5 pt-2 border-t border-[var(--card-border)]">
+            <div class="flex items-center justify-between pt-2 border-t border-[var(--card-border)]">
               <div class="inline-flex items-center gap-1">
-                <button type="button" data-move-left="${idx}" ${idx === 0 ? "disabled" : ""} class="px-2 py-1 rounded-lg text-xs font-semibold bg-[var(--card)] border border-[var(--border)] ${idx === 0 ? "opacity-35 cursor-not-allowed" : "hover:border-[var(--primary)] cursor-pointer"}" title="Move earlier">&#8592;</button>
-                <button type="button" data-move-right="${idx}" ${idx >= state.top3.length - 1 ? "disabled" : ""} class="px-2 py-1 rounded-lg text-xs font-semibold bg-[var(--card)] border border-[var(--border)] ${idx >= state.top3.length - 1 ? "opacity-35 cursor-not-allowed" : "hover:border-[var(--primary)] cursor-pointer"}" title="Move later">&#8594;</button>
+                <button type="button" data-left="${idx}" ${idx === 0 ? "disabled" : ""} class="w-7 h-7 rounded-full flex items-center justify-center text-xs bg-[var(--content)] border border-[var(--card-border)] ${idx === 0 ? "opacity-30 cursor-not-allowed" : "hover:border-[var(--border)] cursor-pointer"}" title="Move left">&#8592;</button>
+                <button type="button" data-right="${idx}" ${idx >= state.top3.length - 1 ? "disabled" : ""} class="w-7 h-7 rounded-full flex items-center justify-center text-xs bg-[var(--content)] border border-[var(--card-border)] ${idx >= state.top3.length - 1 ? "opacity-30 cursor-not-allowed" : "hover:border-[var(--border)] cursor-pointer"}" title="Move right">&#8594;</button>
               </div>
-              <div class="inline-flex items-center gap-1">
-                <button type="button" data-watch="${m.id}" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-[var(--card)] border border-[var(--border)] hover:border-[var(--success)] hover:text-[var(--success)] cursor-pointer" title="Mark as seen">&#10003; Seen</button>
-                <button type="button" data-remove-top3="${m.id}" class="px-2 py-1 rounded-lg text-xs font-medium bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer" title="Move back to For Later">Later</button>
+              <div class="inline-flex items-center gap-1.5">
+                <button type="button" data-seen="${m.id}" class="px-2.5 py-1 rounded-full text-xs font-medium bg-[var(--content)] border border-[var(--card-border)] hover:border-[var(--success)] hover:text-[var(--success)] transition cursor-pointer">Seen</button>
+                <button type="button" data-remove="${m.id}" class="w-7 h-7 rounded-full flex items-center justify-center text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--content)] transition cursor-pointer" title="Move to For Later">&#10005;</button>
               </div>
             </div>
           </div>
         `;
       }).join("");
 
-      container.querySelectorAll(".slot-pick-select").forEach(sel => {
-        sel.addEventListener("change", () => {
-          if (sel.value) placeInTop3(sel.value, Number(sel.dataset.slot));
-        });
+      grid.querySelectorAll(".slot-select").forEach(sel => {
+        sel.addEventListener("change", () => { if (sel.value) setTop3(sel.value, Number(sel.dataset.slot)); });
       });
+      grid.querySelectorAll("[data-left]").forEach(b => b.addEventListener("click", () => swapTop3(Number(b.dataset.left), -1)));
+      grid.querySelectorAll("[data-right]").forEach(b => b.addEventListener("click", () => swapTop3(Number(b.dataset.right), 1)));
+      grid.querySelectorAll("[data-remove]").forEach(b => b.addEventListener("click", () => removeTop3(b.dataset.remove)));
+      grid.querySelectorAll("[data-seen]").forEach(b => b.addEventListener("click", () => toggleSeen(b.dataset.seen)));
+      grid.querySelectorAll("[data-open]").forEach(el => el.addEventListener("click", () => openSheet(el.dataset.open)));
 
-      container.querySelectorAll("[data-move-left]").forEach(btn => {
-        btn.addEventListener("click", () => moveTop3(Number(btn.dataset.moveLeft), -1));
-      });
-      container.querySelectorAll("[data-move-right]").forEach(btn => {
-        btn.addEventListener("click", () => moveTop3(Number(btn.dataset.moveRight), 1));
-      });
-      container.querySelectorAll("[data-remove-top3]").forEach(btn => {
-        btn.addEventListener("click", () => removeFromTop3(btn.dataset.removeTop3));
-      });
-      container.querySelectorAll("[data-watch]").forEach(btn => {
-        btn.addEventListener("click", () => toggleWatched(btn.dataset.watch));
-      });
-      container.querySelectorAll("[data-open]").forEach(el => {
-        el.addEventListener("click", () => openModal(el.dataset.open));
-      });
-
-      // Drag and drop on Top 3 slots
-      container.querySelectorAll(".top3-slot").forEach(slotEl => {
-        slotEl.addEventListener("dragstart", (e) => {
-          const mid = slotEl.dataset.movieId;
+      grid.querySelectorAll(".slot-zone").forEach(zone => {
+        zone.addEventListener("dragstart", (e) => {
+          const mid = zone.dataset.movieId;
           if (!mid) return;
           state.dragId = mid;
           e.dataTransfer.setData("text/plain", mid);
-          e.dataTransfer.effectAllowed = "move";
         });
-        slotEl.addEventListener("dragover", (e) => {
+        zone.addEventListener("dragover", (e) => { e.preventDefault(); zone.classList.add("drop-ring"); });
+        zone.addEventListener("dragleave", () => zone.classList.remove("drop-ring"));
+        zone.addEventListener("drop", (e) => {
           e.preventDefault();
-          slotEl.classList.add("drop-active");
-        });
-        slotEl.addEventListener("dragleave", () => {
-          slotEl.classList.remove("drop-active");
-        });
-        slotEl.addEventListener("drop", (e) => {
-          e.preventDefault();
-          slotEl.classList.remove("drop-active");
-          const droppedId = e.dataTransfer.getData("text/plain") || state.dragId;
-          const targetSlot = Number(slotEl.dataset.slot);
-          if (droppedId && VALID_IDS.has(droppedId)) {
-            placeInTop3(droppedId, targetSlot);
-          }
+          zone.classList.remove("drop-ring");
+          const dropped = e.dataTransfer.getData("text/plain") || state.dragId;
+          if (dropped && VALID_IDS.has(dropped)) setTop3(dropped, Number(zone.dataset.slot));
           state.dragId = null;
         });
       });
     }
 
     function renderFilters() {
-      const container = document.getElementById("filterPills");
-      const unwatchedCount = MOVIES.filter(m => !isWatched(m.id)).length;
-      const seenCount = state.watched.length;
-
-      container.innerHTML = FILTERS.map(f => {
-        const active = state.filter === f.id;
-        let extra = "";
-        if (f.id === "all") extra = ` (${unwatchedCount})`;
-        if (f.id === "seen_only") extra = ` (${seenCount})`;
+      const bar = document.getElementById("filterBar");
+      bar.innerHTML = TABS.map(t => {
+        const active = state.tab === t.id;
         return `
-          <button type="button" data-filter="${f.id}" class="filter-pill shrink-0 whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-medium border transition cursor-pointer ${
+          <button type="button" data-tab="${t.id}" class="apple-ease shrink-0 px-3 py-1 rounded-full text-xs font-medium cursor-pointer ${
             active
-              ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]"
-              : "bg-[var(--card)] text-[var(--foreground)] border-[var(--border)] hover:border-[var(--primary)]"
-          }">${f.label}${extra}</button>
+              ? "bg-[var(--card)] text-[var(--foreground)] shadow-sm border border-[var(--border)]"
+              : "text-[var(--muted-foreground)] hover:text-[var(--foreground)] border border-transparent"
+          }">${t.label}</button>
+        `;
+      }).join("");
+      bar.querySelectorAll("[data-tab]").forEach(b => {
+        b.addEventListener("click", () => { state.tab = b.dataset.tab; render(); });
+      });
+
+      // Star Wars viewing order strip only on Star Wars tab
+      const swStrip = document.getElementById("swStrip");
+      swStrip.classList.toggle("hidden", state.tab !== "starwars");
+      if (state.tab === "starwars") {
+        const sw = MOVIES.filter(m => m.group === "starwars").sort((a, b) => a.swStep - b.swStep);
+        document.getElementById("swSteps").innerHTML = sw.map((m, i) => `
+          ${i > 0 ? `<span class="text-xs text-[var(--muted-foreground)] shrink-0">${i === 3 ? "then &#8594;" : "&#8594;"}</span>` : ""}
+          <button type="button" data-open="${m.id}" class="shrink-0 px-2.5 py-1 rounded-full text-xs font-medium border transition cursor-pointer ${
+            isSeen(m.id)
+              ? "bg-[var(--content)] border-[var(--success)] text-[var(--success)]"
+              : "bg-[var(--content)] border-[var(--card-border)] text-[var(--foreground)] hover:border-[var(--primary)]"
+          }">${m.swStep}. ${m.shortLabel}</button>
+        `).join("");
+        document.getElementById("swSteps").querySelectorAll("[data-open]").forEach(el => {
+          el.addEventListener("click", () => openSheet(el.dataset.open));
+        });
+      }
+    }
+
+    function renderLibrary() {
+      const movies = MOVIES.filter(m => {
+        if (isSeen(m.id)) return false;
+        if (state.tab === "all" && top3Idx(m.id) !== -1) return false;
+        if (state.tab === "classics" && m.group !== "classics") return false;
+        if (state.tab === "tarantino" && m.group !== "tarantino") return false;
+        if (state.tab === "starwars" && m.group !== "starwars") return false;
+        if (state.tab === "under2h" && m.runtimeMin >= 120) return false;
+        return true;
+      }).sort((a, b) => a.order - b.order);
+
+      document.getElementById("libraryHeading").textContent = state.tab === "all" ? "For Later" : TABS.find(t => t.id === state.tab).label;
+      document.getElementById("libraryCount").textContent = `${movies.length}`;
+
+      const grid = document.getElementById("posterGrid");
+      const empty = document.getElementById("emptyState");
+
+      if (movies.length === 0) {
+        grid.innerHTML = "";
+        empty.classList.remove("hidden");
+        return;
+      }
+      empty.classList.add("hidden");
+
+      grid.innerHTML = movies.map(m => {
+        const rank = top3Idx(m.id);
+        const inTop3 = rank !== -1;
+        const picking = state.slotPickerId === m.id;
+
+        return `
+          <article draggable="true" data-drag="${m.id}" class="poster-tile flex flex-col gap-2.5 min-w-0">
+            <div data-open="${m.id}" class="relative aspect-[2/3] rounded-2xl overflow-hidden bg-[var(--content)] border border-[var(--card-border)] shadow-sm cursor-pointer">
+              <img src="${POSTERS[m.id]}" alt="${m.title}" class="poster-art w-full h-full object-cover" loading="lazy" />
+              ${inTop3 ? `
+                <span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)] shadow">
+                  #${rank + 1} Up Next
+                </span>
+              ` : (m.badge ? `
+                <span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full text-xs font-medium bg-black/70 backdrop-blur-md text-white">
+                  ${m.badge}
+                </span>
+              ` : "")}
+              <span class="absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded-full text-xs font-semibold bg-black/75 backdrop-blur-md text-white tabular-nums">
+                <span style="color:#f5c518">&#9733;</span> ${m.appeal.toFixed(1)}
+              </span>
+            </div>
+
+            <div class="space-y-1 px-0.5">
+              <button type="button" data-open="${m.id}" class="text-left block w-full text-sm font-semibold text-[var(--foreground)] hover:text-[var(--primary)] transition truncate cursor-pointer">
+                ${m.title}
+              </button>
+              <div class="text-xs text-[var(--muted-foreground)] tabular-nums">
+                ${m.year} &#183; ${fmtTime(m.runtimeMin)}
+              </div>
+              <p class="text-xs text-[var(--muted-foreground)] line-clamp-1">
+                ${m.oneLiner}
+              </p>
+            </div>
+
+            ${picking ? `
+              <div class="flex items-center gap-1 pt-0.5">
+                ${[0, 1, 2].map(s => `
+                  <button type="button" data-pick-slot="${m.id}:${s}" class="flex-1 py-1.5 rounded-full text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 cursor-pointer">#${s + 1}</button>
+                `).join("")}
+                <button type="button" data-cancel-pick="1" class="w-7 h-7 rounded-full text-xs bg-[var(--content)] border border-[var(--card-border)] cursor-pointer">&#10005;</button>
+              </div>
+            ` : `
+              <div class="flex items-center gap-1.5 pt-0.5">
+                <button type="button" data-pin="${m.id}" class="apple-ease flex-1 py-1.5 px-2.5 rounded-full text-xs font-medium border cursor-pointer ${
+                  inTop3
+                    ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)] font-semibold"
+                    : "bg-[var(--card)] text-[var(--foreground)] border-[var(--border)] hover:border-[var(--primary)]"
+                }">
+                  ${inTop3 ? "Up Next #" + (rank + 1) : "+ Up Next"}
+                </button>
+                <button type="button" data-seen="${m.id}" title="Mark as seen" class="apple-ease w-8 h-8 shrink-0 rounded-full flex items-center justify-center text-xs bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)] hover:border-[var(--success)] hover:text-[var(--success)] cursor-pointer">
+                  &#10003;
+                </button>
+              </div>
+            `}
+          </article>
         `;
       }).join("");
 
-      container.querySelectorAll(".filter-pill").forEach(btn => {
-        btn.addEventListener("click", () => {
-          state.filter = btn.dataset.filter;
-          render();
+      grid.querySelectorAll("[data-open]").forEach(el => el.addEventListener("click", () => openSheet(el.dataset.open)));
+      grid.querySelectorAll("[data-seen]").forEach(el => el.addEventListener("click", () => toggleSeen(el.dataset.seen)));
+      grid.querySelectorAll("[data-pin]").forEach(el => {
+        el.addEventListener("click", () => {
+          const id = el.dataset.pin;
+          if (top3Idx(id) !== -1) removeTop3(id);
+          else if (state.top3.length < 3) setTop3(id);
+          else { state.slotPickerId = id; renderLibrary(); }
         });
       });
-
-      document.querySelectorAll(".view-btn").forEach(btn => {
-        const active = btn.dataset.view === state.view;
-        btn.className = `view-btn px-2.5 py-1 rounded-md text-xs font-medium cursor-pointer transition ${
-          active
-            ? "bg-[var(--primary)] text-[var(--primary-foreground)]"
-            : "text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
-        }`;
+      grid.querySelectorAll("[data-pick-slot]").forEach(el => {
+        el.addEventListener("click", () => {
+          const [id, s] = el.dataset.pickSlot.split(":");
+          setTop3(id, Number(s));
+        });
       });
-    }
-
-    function renderMoods() {
-      const panel = document.getElementById("moodPanel");
-      panel.classList.toggle("hidden", !state.moodOpen);
-      const container = document.getElementById("moodButtons");
-      container.innerHTML = MOODS.map(md => {
-        const active = state.mood === md.id;
-        return `
-          <button type="button" data-mood="${md.id}" class="mood-btn text-left p-2.5 rounded-xl border transition cursor-pointer ${
-            active
-              ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]"
-              : "bg-[var(--content)] text-[var(--foreground)] border-[var(--card-border)] hover:border-[var(--primary)]"
-          }">
-            <div class="text-xs font-bold">${md.title}</div>
-            <div class="text-xs mt-0.5 ${active ? "opacity-90" : "text-[var(--muted-foreground)]"}">${md.desc}</div>
-          </button>
-        `;
-      }).join("");
-
-      container.querySelectorAll(".mood-btn").forEach(btn => {
-        btn.addEventListener("click", () => {
-          state.mood = state.mood === btn.dataset.mood ? null : btn.dataset.mood;
-          if (state.filter === "seen_only") state.filter = "all";
-          render();
+      grid.querySelectorAll("[data-cancel-pick]").forEach(el => {
+        el.addEventListener("click", () => { state.slotPickerId = null; renderLibrary(); });
+      });
+      grid.querySelectorAll("[data-drag]").forEach(card => {
+        card.addEventListener("dragstart", (e) => {
+          state.dragId = card.dataset.drag;
+          e.dataTransfer.setData("text/plain", card.dataset.drag);
         });
       });
     }
 
-    function renderStarWarsTrack() {
-      const track = document.getElementById("starWarsTrack");
-      const show = state.filter === "all" || state.filter === "starwars";
-      track.classList.toggle("hidden", !show);
-      if (!show) return;
+    function renderSeen() {
+      const seen = state.watched.map(getMovie).filter(Boolean);
+      document.getElementById("seenCount").textContent = String(seen.length);
+      document.getElementById("headerCount").textContent = `${seen.length} / ${MOVIES.length} seen`;
 
-      const swList = MOVIES.filter(m => m.series === "starwars").sort((a, b) => a.seriesStep - b.seriesStep);
-      const nextSW = getNextStarWars();
-      const stepsEl = document.getElementById("swSteps");
-
-      stepsEl.innerHTML = swList.map((m, idx) => {
-        const done = isWatched(m.id);
-        const isNext = nextSW && nextSW.id === m.id;
-        const divider = idx === 3
-          ? `<span class="shrink-0 text-xs font-semibold px-1.5 text-[var(--muted-foreground)]">then prequels &#8594;</span>`
-          : (idx > 0 ? `<span class="shrink-0 text-xs text-[var(--muted-foreground)]">&#8594;</span>` : "");
-
-        return `
-          ${divider}
-          <button type="button" data-open="${m.id}" class="sw-step shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs border transition cursor-pointer ${
-            done
-              ? "bg-[var(--content)] border-[var(--success)] text-[var(--foreground)]"
-              : isNext
-                ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)] font-semibold"
-                : "bg-[var(--content)] border-[var(--card-border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:border-[var(--border)]"
-          }">
-            <span>${done ? "&#10003;" : "#" + m.seriesStep}</span>
-            <span>${m.shortLabel} (${m.year})</span>
-          </button>
-        `;
-      }).join("");
-
-      stepsEl.querySelectorAll(".sw-step").forEach(btn => {
-        btn.addEventListener("click", () => openModal(btn.dataset.open));
-      });
-    }
-
-    function scoreBarHtml(label, score, colorVar) {
-      const pct = Math.round(score * 10);
-      return `
-        <div class="space-y-1">
-          <div class="flex items-center justify-between text-xs">
-            <span class="text-[var(--muted-foreground)]">${label}</span>
-            <span class="font-mono tabular-nums font-semibold text-[var(--foreground)]">${score.toFixed(1)}</span>
-          </div>
-          <div class="w-full h-1.5 rounded-full bg-[var(--content)] overflow-hidden">
-            <div class="h-full rounded-full" style="width: ${pct}%; background-color: var(${colorVar});"></div>
-          </div>
-        </div>
-      `;
-    }
-
-    function renderGrid(movies) {
-      const nextSW = getNextStarWars();
-      const area = document.getElementById("contentArea");
-
-      area.innerHTML = `
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
-          ${movies.map(m => {
-            const top3Idx = getTop3Index(m.id);
-            const inTop3 = top3Idx !== -1;
-            const tonight = state.tonightId === m.id;
-            const locked = isPrereqLocked(m);
-            const isNextSW = nextSW && nextSW.id === m.id;
-            const showSlotChooser = state.pickerCardId === m.id;
-
-            let badgeHtml = "";
-            if (inTop3) {
-              badgeHtml = `<span class="px-2 py-0.5 rounded-md text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)]">Up Next #${top3Idx + 1}</span>`;
-            } else if (m.series === "starwars") {
-              badgeHtml = `<span class="px-2 py-0.5 rounded-md text-xs font-semibold ${
-                isNextSW
-                  ? "bg-[var(--primary)] text-[var(--primary-foreground)]"
-                  : "bg-black/75 text-white"
-              }">SW #${m.seriesStep} (${m.shortLabel})</span>`;
-            } else if (m.series === "kill_bill") {
-              badgeHtml = `<span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-black/75 text-white">Part ${m.seriesStep} of 2</span>`;
-            } else if (m.eighties) {
-              badgeHtml = `<span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-black/75 text-white">80s Icon</span>`;
-            } else if (m.category === "tarantino") {
-              badgeHtml = `<span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-black/75 text-white">Tarantino</span>`;
-            } else if (m.travolta) {
-              badgeHtml = `<span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-black/75 text-white">70s Icon</span>`;
-            }
-
-            return `
-              <article draggable="true" data-drag-id="${m.id}" class="poster-card flex flex-col bg-[var(--card)] border rounded-2xl overflow-hidden ${
-                tonight || inTop3
-                  ? "border-2 border-[var(--primary)] shadow-md"
-                  : "border-[var(--border)]"
-              }">
-                <!-- Poster Image Trigger -->
-                <div class="relative aspect-[2/3] bg-[var(--content)] overflow-hidden cursor-pointer group" data-open="${m.id}">
-                  <img src="${POSTERS[m.id]}" alt="${m.title} poster" class="poster-img w-full h-full object-cover" loading="lazy" />
-
-                  <div class="absolute top-2 left-2 flex flex-col gap-1 items-start">
-                    ${badgeHtml}
-                    ${tonight ? `<span class="px-2 py-0.5 rounded-md text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)]">Tonight's Pick</span>` : ""}
-                  </div>
-
-                  <div class="absolute top-2 right-2 px-2 py-0.5 rounded-md text-xs font-mono font-semibold bg-black/75 text-white tabular-nums">
-                    ${formatRuntime(m.runtimeMin)}
-                  </div>
-
-                  <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/55 to-transparent pt-8 pb-2.5 px-2.5">
-                    <div class="flex items-center justify-between gap-1 text-xs text-white/90">
-                      <span class="truncate font-medium">${m.vibeBadge}</span>
-                      <span class="shrink-0 font-mono">${m.year}</span>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- Card Body -->
-                <div class="p-3 flex flex-col flex-1 justify-between gap-2.5">
-                  <div class="space-y-1.5">
-                    <button type="button" data-open="${m.id}" class="text-left block w-full cursor-pointer">
-                      <h3 class="text-sm font-bold leading-snug text-[var(--foreground)] hover:text-[var(--primary)] transition line-clamp-2">
-                        ${m.title}
-                      </h3>
-                    </button>
-                    <p class="text-xs text-[var(--muted-foreground)] leading-relaxed line-clamp-2">
-                      ${m.hook}
-                    </p>
-                    <div class="text-xs text-[var(--muted-foreground)] truncate">
-                      <span class="font-medium text-[var(--foreground)]">Cast:</span> ${m.actors.slice(0, 3).join(", ")}
-                    </div>
-                  </div>
-
-                  <div class="space-y-2 pt-1 border-t border-[var(--card-border)]">
-                    <div class="grid grid-cols-2 gap-2">
-                      ${scoreBarHtml("Appeal", m.appealScore, "--chart-1")}
-                      ${scoreBarHtml("Culture", m.culturalScore, "--chart-2")}
-                    </div>
-
-                    ${locked ? `
-                      <div class="text-xs text-[var(--warning)] font-medium">
-                        Watch ${getMovie(m.prereqId).shortLabel || "Vol. 1"} first
-                      </div>
-                    ` : ""}
-
-                    ${showSlotChooser ? `
-                      <div class="flex items-center gap-1 pt-0.5">
-                        <span class="text-xs text-[var(--muted-foreground)] mr-0.5">Put at:</span>
-                        ${[0, 1, 2].map(s => `
-                          <button type="button" data-assign-slot="${m.id}:${s}" class="flex-1 py-1 rounded-lg text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 cursor-pointer">#${s + 1}</button>
-                        `).join("")}
-                        <button type="button" data-cancel-slot="1" class="px-1.5 py-1 rounded-lg text-xs bg-[var(--content)] border border-[var(--border)] cursor-pointer">&#10005;</button>
-                      </div>
-                    ` : `
-                      <div class="flex items-center gap-1.5 pt-0.5">
-                        <button type="button" data-quick-top3="${m.id}" class="flex-1 px-2 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
-                          inTop3
-                            ? "bg-[var(--primary)] text-[var(--primary-foreground)]"
-                            : "bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:border-[var(--primary)]"
-                        }">
-                          ${inTop3 ? "In Top 3 (#" + (top3Idx + 1) + ")" : "+ Top 3"}
-                        </button>
-                        <button type="button" data-open="${m.id}" class="px-2 py-1.5 rounded-lg text-xs font-medium bg-[var(--content)] text-[var(--foreground)] border border-[var(--card-border)] hover:border-[var(--border)] cursor-pointer" title="View full details">
-                          Info
-                        </button>
-                        <button type="button" data-watch="${m.id}" title="Mark as Seen" class="px-2 py-1.5 rounded-lg text-xs font-semibold bg-[var(--content)] text-[var(--foreground)] border border-[var(--card-border)] hover:border-[var(--success)] hover:text-[var(--success)] transition cursor-pointer">
-                          &#10003;
-                        </button>
-                      </div>
-                    `}
-                  </div>
-                </div>
-              </article>
-            `;
-          }).join("")}
-        </div>
-      `;
-
-      bindCardActions(area);
-    }
-
-    function renderCompare(movies) {
-      const area = document.getElementById("contentArea");
-      area.innerHTML = `
-        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl overflow-hidden">
-          <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse min-w-[680px]">
-              <thead>
-                <tr class="border-b border-[var(--card-border)] bg-[var(--content)] text-xs text-[var(--muted-foreground)]">
-                  <th class="py-2.5 px-3 font-semibold">Movie</th>
-                  <th class="py-2.5 px-3 font-semibold">Length</th>
-                  <th class="py-2.5 px-3 font-semibold">Actors &amp; Vibe</th>
-                  <th class="py-2.5 px-3 font-semibold text-center">Appeal</th>
-                  <th class="py-2.5 px-3 font-semibold text-center">Culture</th>
-                  <th class="py-2.5 px-3 font-semibold text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-[var(--card-border)] text-xs">
-                ${movies.map(m => {
-                  const top3Idx = getTop3Index(m.id);
-                  const inTop3 = top3Idx !== -1;
-                  return `
-                    <tr class="hover:bg-[var(--content)] transition">
-                      <td class="py-2.5 px-3">
-                        <div class="flex items-center gap-2.5">
-                          <img src="${POSTERS[m.id]}" alt="${m.title}" data-open="${m.id}" class="w-10 aspect-[2/3] rounded-md object-cover border border-[var(--border)] shrink-0 cursor-pointer" />
-                          <div class="min-w-0">
-                            <button type="button" data-open="${m.id}" class="text-left font-bold text-[var(--foreground)] hover:text-[var(--primary)] cursor-pointer block">
-                              ${m.title}
-                            </button>
-                            <div class="text-[var(--muted-foreground)] mt-0.5">${m.year} | ${m.vibeBadge}</div>
-                          </div>
-                        </div>
-                      </td>
-                      <td class="py-2.5 px-3 font-mono tabular-nums whitespace-nowrap">
-                        ${formatRuntime(m.runtimeMin)}
-                      </td>
-                      <td class="py-2.5 px-3 max-w-[260px]">
-                        <div class="font-medium text-[var(--foreground)] truncate">${m.actors.slice(0, 3).join(", ")}</div>
-                        <div class="text-[var(--muted-foreground)] line-clamp-2 mt-0.5">${m.actorsVibe}</div>
-                      </td>
-                      <td class="py-2.5 px-3 text-center font-mono font-bold tabular-nums">${m.appealScore.toFixed(1)}</td>
-                      <td class="py-2.5 px-3 text-center font-mono font-bold tabular-nums">${m.culturalScore.toFixed(1)}</td>
-                      <td class="py-2.5 px-3 text-right whitespace-nowrap">
-                        <div class="inline-flex items-center gap-1.5">
-                          <button type="button" data-quick-top3="${m.id}" class="px-2.5 py-1 rounded-lg font-semibold border cursor-pointer ${inTop3 ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]" : "bg-[var(--secondary)] text-[var(--secondary-foreground)] border-[var(--border)]"}">${inTop3 ? "#" + (top3Idx + 1) : "+ Top 3"}</button>
-                          <button type="button" data-open="${m.id}" class="px-2 py-1 rounded-lg bg-[var(--content)] border border-[var(--card-border)] cursor-pointer">Info</button>
-                          <button type="button" data-watch="${m.id}" class="px-2 py-1 rounded-lg bg-[var(--content)] border border-[var(--card-border)] hover:border-[var(--success)] cursor-pointer" title="Mark as Seen">&#10003;</button>
-                        </div>
-                      </td>
-                    </tr>
-                  `;
-                }).join("")}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      `;
-
-      bindCardActions(area);
-    }
-
-    function renderSeenSection() {
-      const badge = document.getElementById("seenCountBadge");
-      const listEl = document.getElementById("seenList");
-      const seenMovies = state.watched.map(id => getMovie(id)).filter(Boolean);
-      badge.textContent = String(seenMovies.length);
-
-      if (seenMovies.length === 0) {
-        listEl.innerHTML = `<div class="text-xs text-[var(--muted-foreground)] py-3">No movies marked as seen yet. Click &#10003; on any movie once you watch it together.</div>`;
+      const container = document.getElementById("seenGrid");
+      if (seen.length === 0) {
+        container.innerHTML = `<p class="text-xs text-[var(--muted-foreground)]">No films watched yet.</p>`;
         return;
       }
 
-      listEl.innerHTML = `
+      container.innerHTML = `
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-          ${seenMovies.map(m => {
-            const rating = state.ratings[m.id] || 0;
+          ${seen.map(m => {
+            const stars = state.ratings[m.id] || 0;
             return `
-              <div class="flex items-center gap-3 p-3 rounded-xl bg-[var(--content)] border border-[var(--card-border)]">
-                <img src="${POSTERS[m.id]}" alt="${m.title}" data-open="${m.id}" class="w-12 aspect-[2/3] rounded-lg object-cover border border-[var(--border)] shrink-0 cursor-pointer" />
-                <div class="min-w-0 flex-1 space-y-1">
-                  <div class="flex items-center justify-between gap-2">
-                    <button type="button" data-open="${m.id}" class="text-left text-sm font-bold text-[var(--foreground)] hover:text-[var(--primary)] truncate cursor-pointer">
-                      ${m.title}
-                    </button>
-                    <span class="shrink-0 px-1.5 py-0.5 rounded text-xs font-semibold bg-[var(--success)] text-white">&#10003; Seen</span>
-                  </div>
-                  <div class="text-xs text-[var(--muted-foreground)]">${m.year} | ${formatRuntime(m.runtimeMin)}</div>
-                  <div class="flex items-center justify-between gap-2 pt-0.5">
-                    <div class="flex items-center gap-0.5" title="Her rating">
+              <div class="flex items-center gap-3.5 p-3 rounded-2xl bg-[var(--card)] border border-[var(--card-border)]">
+                <img src="${POSTERS[m.id]}" alt="${m.title}" data-open="${m.id}" class="w-11 aspect-[2/3] rounded-lg object-cover border border-[var(--card-border)] shrink-0 cursor-pointer" />
+                <div class="min-w-0 flex-1">
+                  <button type="button" data-open="${m.id}" class="text-left block w-full text-sm font-semibold text-[var(--foreground)] hover:text-[var(--primary)] truncate cursor-pointer">
+                    ${m.title}
+                  </button>
+                  <div class="text-xs text-[var(--muted-foreground)] tabular-nums mt-0.5">${m.year} &#183; ${fmtTime(m.runtimeMin)}</div>
+                  <div class="flex items-center justify-between gap-2 mt-1.5">
+                    <div class="flex items-center gap-0.5">
                       ${[1, 2, 3, 4, 5].map(st => `
-                        <button type="button" data-seen-rate="${m.id}:${st}" class="text-base leading-none px-0.5 cursor-pointer transition ${st <= rating ? "text-[var(--warning)]" : "text-[var(--muted-foreground)] opacity-35 hover:opacity-80"}" aria-label="Rate ${m.title} ${st} stars">&#9733;</button>
+                        <button type="button" data-rate="${m.id}:${st}" class="text-sm leading-none px-0.5 cursor-pointer transition ${st <= stars ? "text-[var(--primary)]" : "text-[var(--muted-foreground)]/30 hover:text-[var(--muted-foreground)]"}" aria-label="Rate ${st} stars">&#9733;</button>
                       `).join("")}
                     </div>
-                    <button type="button" data-unwatch="${m.id}" class="text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] underline cursor-pointer">
-                      Move back
-                    </button>
+                    <button type="button" data-undo="${m.id}" class="text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition cursor-pointer">Undo</button>
                   </div>
                 </div>
               </div>
@@ -1515,217 +969,114 @@
         </div>
       `;
 
-      listEl.querySelectorAll("[data-open]").forEach(el => {
-        el.addEventListener("click", () => openModal(el.dataset.open));
-      });
-      listEl.querySelectorAll("[data-unwatch]").forEach(el => {
-        el.addEventListener("click", () => toggleWatched(el.dataset.unwatch));
-      });
-      listEl.querySelectorAll("[data-seen-rate]").forEach(el => {
+      container.querySelectorAll("[data-open]").forEach(el => el.addEventListener("click", () => openSheet(el.dataset.open)));
+      container.querySelectorAll("[data-undo]").forEach(el => el.addEventListener("click", () => toggleSeen(el.dataset.undo)));
+      container.querySelectorAll("[data-rate]").forEach(el => {
         el.addEventListener("click", () => {
-          const [id, st] = el.dataset.seenRate.split(":");
+          const [id, st] = el.dataset.rate.split(":");
           setRating(id, Number(st));
         });
       });
     }
 
-    function bindCardActions(root) {
-      root.querySelectorAll("[data-open]").forEach(el => {
-        el.addEventListener("click", () => openModal(el.dataset.open));
-      });
-      root.querySelectorAll("[data-watch]").forEach(el => {
-        el.addEventListener("click", (e) => {
-          e.stopPropagation();
-          toggleWatched(el.dataset.watch);
-        });
-      });
-      root.querySelectorAll("[data-quick-top3]").forEach(el => {
-        el.addEventListener("click", (e) => {
-          e.stopPropagation();
-          const id = el.dataset.quickTop3;
-          if (isInTop3(id)) {
-            removeFromTop3(id);
-          } else if (state.top3.length < 3) {
-            placeInTop3(id);
-          } else {
-            state.pickerCardId = id;
-            render();
-          }
-        });
-      });
-      root.querySelectorAll("[data-assign-slot]").forEach(el => {
-        el.addEventListener("click", (e) => {
-          e.stopPropagation();
-          const [id, slot] = el.dataset.assignSlot.split(":");
-          placeInTop3(id, Number(slot));
-        });
-      });
-      root.querySelectorAll("[data-cancel-slot]").forEach(el => {
-        el.addEventListener("click", (e) => {
-          e.stopPropagation();
-          state.pickerCardId = null;
-          render();
-        });
-      });
-      root.querySelectorAll("[data-drag-id]").forEach(card => {
-        card.addEventListener("dragstart", (e) => {
-          state.dragId = card.dataset.dragId;
-          e.dataTransfer.setData("text/plain", card.dataset.dragId);
-          e.dataTransfer.effectAllowed = "move";
-        });
-      });
-    }
-
-    function openModal(id) {
-      state.modalId = id;
-      document.getElementById("modalBackdrop").classList.remove("hidden");
+    function openSheet(id) {
+      state.sheetId = id;
+      document.getElementById("sheetBackdrop").classList.remove("hidden");
       document.body.style.overflow = "hidden";
-      renderModalBody(id);
+      renderSheet(id);
     }
 
-    function closeModal() {
-      state.modalId = null;
-      document.getElementById("modalBackdrop").classList.add("hidden");
+    function closeSheet() {
+      state.sheetId = null;
+      document.getElementById("sheetBackdrop").classList.add("hidden");
       document.body.style.overflow = "";
     }
 
-    function renderModalBody(id) {
+    function renderSheet(id) {
       const m = getMovie(id);
       if (!m) return;
-      const idx = MOVIES.findIndex(x => x.id === id);
-      document.getElementById("modalCounter").textContent = `${idx + 1} / ${MOVIES.length}`;
+      const seen = isSeen(m.id);
+      const rank = top3Idx(m.id);
+      const stars = state.ratings[m.id] || 0;
 
-      const watched = isWatched(m.id);
-      const top3Idx = getTop3Index(m.id);
-      const tonight = state.tonightId === m.id;
-      const locked = isPrereqLocked(m);
-      const prereq = m.prereqId ? getMovie(m.prereqId) : null;
-      const userRating = state.ratings[m.id] || 0;
-
-      let seriesBanner = "";
-      if (m.series === "starwars") {
-        seriesBanner = `
-          <div class="rounded-xl p-3 bg-[var(--content)] border border-[var(--card-border)] flex flex-wrap items-center justify-between gap-2 text-xs">
-            <div>
-              <span class="font-bold text-[var(--foreground)]">Star Wars Marathon Step #${m.seriesStep} of 6</span>
-              <span class="text-[var(--muted-foreground)]"> (${m.era} | Lucas Saga Only)</span>
+      document.getElementById("sheetBody").innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-6 items-start">
+          <!-- Poster -->
+          <div class="sm:col-span-4 space-y-3">
+            <div class="aspect-[2/3] max-w-[210px] mx-auto sm:max-w-none rounded-2xl overflow-hidden border border-[var(--border)] shadow-lg bg-[var(--content)]">
+              <img src="${POSTERS[m.id]}" alt="${m.title}" class="w-full h-full object-cover" />
             </div>
-            ${locked && prereq ? `<button type="button" id="jumpPrereqBtn" class="font-semibold text-[var(--warning)] hover:underline cursor-pointer">Watch ${prereq.shortLabel} first &#8594;</button>` : `<span class="text-[var(--success)] font-medium">Ready to watch in order</span>`}
-          </div>
-        `;
-      } else if (m.series === "kill_bill") {
-        const otherId = m.id === "kill_bill_1" ? "kill_bill_2" : "kill_bill_1";
-        const otherLabel = m.id === "kill_bill_1" ? "Go to Vol. 2 (#1 Up Next)" : "View Vol. 1 (Seen)";
-        seriesBanner = `
-          <div class="rounded-xl p-3 bg-[var(--content)] border border-[var(--card-border)] flex flex-wrap items-center justify-between gap-2 text-xs">
-            <div>
-              <span class="font-bold text-[var(--foreground)]">Kill Bill Two-Part Saga</span>
-              <span class="text-[var(--muted-foreground)]"> (Part ${m.seriesStep} of 2 | Combined runtime: 4h 08m)</span>
+
+            <!-- Score Chips (IMDb style) -->
+            <div class="grid grid-cols-2 gap-2">
+              <div class="rounded-xl bg-[var(--content)] border border-[var(--card-border)] px-3 py-2 text-center">
+                <div class="text-xs text-[var(--muted-foreground)]">Appeal</div>
+                <div class="text-sm font-bold tabular-nums mt-0.5"><span class="text-[var(--primary)]">&#9733;</span> ${m.appeal.toFixed(1)}</div>
+              </div>
+              <div class="rounded-xl bg-[var(--content)] border border-[var(--card-border)] px-3 py-2 text-center">
+                <div class="text-xs text-[var(--muted-foreground)]">Cultural</div>
+                <div class="text-sm font-bold tabular-nums mt-0.5">${m.cultural.toFixed(1)}<span class="text-xs font-normal text-[var(--muted-foreground)]">/10</span></div>
+              </div>
             </div>
-            <button type="button" id="jumpOtherKbBtn" data-jump="${otherId}" class="font-semibold text-[var(--link)] hover:underline cursor-pointer">${otherLabel} &#8594;</button>
           </div>
-        `;
-      }
 
-      document.getElementById("modalBody").innerHTML = `
-        <div class="space-y-4">
-          ${seriesBanner}
+          <!-- Clean Editorial Info -->
+          <div class="sm:col-span-8 space-y-5 min-w-0">
+            <div>
+              ${m.swStep ? `<div class="text-xs font-semibold text-[var(--primary)] mb-1">Star Wars Order &#183; ${m.swStep} of 6 (IV to VI, then I to III)</div>` : (m.badge ? `<div class="text-xs font-semibold text-[var(--primary)] mb-1">${m.badge}</div>` : "")}
+              <h2 id="sheetTitle" class="text-xl sm:text-2xl font-bold tracking-tight text-[var(--foreground)] leading-tight">${m.title}</h2>
+              <div class="text-xs sm:text-sm text-[var(--muted-foreground)] mt-1 tabular-nums">
+                ${m.year} &#183; ${fmtTime(m.runtimeMin)} &#183; ${m.director}
+              </div>
+            </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-12 gap-5">
-            <!-- Left Poster Column -->
-            <div class="sm:col-span-4 space-y-3">
-              <div class="aspect-[2/3] max-w-[240px] mx-auto sm:max-w-none rounded-xl overflow-hidden border border-[var(--border)] bg-[var(--content)] shadow-md">
-                <img src="${POSTERS[m.id]}" alt="${m.title} poster" class="w-full h-full object-cover" />
+            <!-- Reasons to Watch -->
+            <div class="space-y-2">
+              <div class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Why Watch</div>
+              <ul class="space-y-2">
+                ${m.reasons.map(r => `
+                  <li class="flex items-start gap-2.5 text-sm leading-relaxed text-[var(--foreground)]">
+                    <span class="mt-2 w-1.5 h-1.5 rounded-full bg-[var(--primary)] shrink-0"></span>
+                    <span>${r}</span>
+                  </li>
+                `).join("")}
+              </ul>
+            </div>
+
+            <!-- Cast & Vibe -->
+            <div class="rounded-2xl bg-[var(--content)] border border-[var(--card-border)] p-3.5 space-y-1">
+              <div class="text-xs font-semibold text-[var(--foreground)]">${m.cast}</div>
+              <div class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed">${m.vibe}</div>
+            </div>
+
+            <!-- Controls -->
+            <div class="pt-1 space-y-3">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs text-[var(--muted-foreground)] mr-1">Up Next:</span>
+                ${[0, 1, 2].map(s => `
+                  <button type="button" data-sheet-slot="${s}" class="apple-ease px-3 py-1.5 rounded-full text-xs font-semibold border cursor-pointer ${
+                    rank === s
+                      ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]"
+                      : "bg-[var(--content)] text-[var(--foreground)] border-[var(--border)] hover:border-[var(--primary)]"
+                  }">#${s + 1}</button>
+                `).join("")}
+                ${rank !== -1 ? `<button type="button" id="sheetLaterBtn" class="px-3 py-1.5 rounded-full text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">Later</button>` : ""}
               </div>
 
-              <!-- Priority Slot Selector -->
-              <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-xl p-2.5 space-y-2">
-                <div class="text-xs font-semibold text-[var(--muted-foreground)]">Up Next Priority</div>
-                <div class="grid grid-cols-3 gap-1.5">
-                  ${[0, 1, 2].map(s => `
-                    <button type="button" data-modal-slot="${s}" class="py-1.5 rounded-lg text-xs font-bold border transition cursor-pointer ${
-                      top3Idx === s
-                        ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]"
-                        : "bg-[var(--card)] text-[var(--foreground)] border-[var(--border)] hover:border-[var(--primary)]"
-                    }">#${s + 1}</button>
-                  `).join("")}
-                </div>
-                ${top3Idx !== -1 ? `<button type="button" id="modalRemoveTop3" class="w-full py-1 rounded-lg text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">Move back to For Later</button>` : ""}
-              </div>
-
-              <!-- Quick Action Stack -->
-              <div class="space-y-2">
-                <button type="button" id="modalTonightBtn" class="w-full py-2 px-3 rounded-xl text-xs font-semibold transition cursor-pointer ${
-                  tonight
-                    ? "bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--primary)]"
-                    : "bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90"
-                }">
-                  ${tonight ? "&#10003; Locked In For Tonight" : "Lock In For Tonight"}
-                </button>
-                <button type="button" id="modalWatchBtn" class="w-full py-2 px-2.5 rounded-xl text-xs font-semibold border transition cursor-pointer ${
-                  watched
+              <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[var(--card-border)]">
+                <button type="button" id="sheetSeenBtn" class="apple-ease px-4 py-2 rounded-full text-xs font-semibold border cursor-pointer ${
+                  seen
                     ? "bg-[var(--success)] text-white border-[var(--success)]"
                     : "bg-[var(--content)] text-[var(--foreground)] border-[var(--border)] hover:border-[var(--success)]"
                 }">
-                  ${watched ? "&#10003; Already Seen (Undo)" : "Mark as Seen"}
+                  ${seen ? "&#10003; Seen" : "Mark as Seen"}
                 </button>
-              </div>
 
-              <!-- Her Rating -->
-              <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-xl p-2.5 text-center space-y-1">
-                <div class="text-xs text-[var(--muted-foreground)]">Her Verdict</div>
-                <div class="flex items-center justify-center gap-1">
-                  ${[1, 2, 3, 4, 5].map(star => `
-                    <button type="button" data-star="${star}" class="star-btn text-lg leading-none px-1 py-0.5 rounded cursor-pointer transition ${
-                      star <= userRating ? "text-[var(--warning)]" : "text-[var(--muted-foreground)] opacity-40 hover:opacity-80"
-                    }" aria-label="Rate ${star} stars">&#9733;</button>
+                <div class="flex items-center gap-1">
+                  <span class="text-xs text-[var(--muted-foreground)] mr-1">Her rating</span>
+                  ${[1, 2, 3, 4, 5].map(st => `
+                    <button type="button" data-sheet-star="${st}" class="text-lg leading-none px-0.5 cursor-pointer transition ${st <= stars ? "text-[var(--primary)]" : "text-[var(--muted-foreground)]/30 hover:text-[var(--muted-foreground)]"}">&#9733;</button>
                   `).join("")}
-                </div>
-              </div>
-            </div>
-
-            <!-- Right Info Column -->
-            <div class="sm:col-span-8 space-y-4 min-w-0">
-              <div>
-                <div class="flex flex-wrap items-center gap-1.5 mb-1.5">
-                  <span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]">${m.vibeBadge}</span>
-                  <span class="px-2 py-0.5 rounded-full text-xs font-mono bg-[var(--content)] text-[var(--foreground)] border border-[var(--card-border)]">${formatRuntime(m.runtimeMin)} (${m.runtimeMin} min)</span>
-                  <span class="px-2 py-0.5 rounded-full text-xs font-mono bg-[var(--content)] text-[var(--muted-foreground)] border border-[var(--card-border)]">${m.year}</span>
-                </div>
-                <h2 id="modalTitle" class="text-xl sm:text-2xl font-bold leading-tight">${m.title}</h2>
-                <p class="text-xs text-[var(--muted-foreground)] mt-1">Directed by <span class="text-[var(--foreground)] font-medium">${m.director}</span></p>
-              </div>
-
-              <!-- Brief Summary -->
-              <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-xl p-3.5 space-y-1">
-                <div class="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)]">Spoiler-Free Summary</div>
-                <p class="text-sm leading-relaxed text-[var(--foreground)]">${m.summary}</p>
-              </div>
-
-              <!-- Cast & Actors Vibe -->
-              <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-xl p-3.5 space-y-2">
-                <div class="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)]">Cast &amp; Actors Vibe</div>
-                <div class="flex flex-wrap gap-1.5">
-                  ${m.actors.map(a => `<span class="px-2 py-0.5 rounded-md text-xs font-medium bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)]">${a}</span>`).join("")}
-                </div>
-                <p class="text-xs sm:text-sm leading-relaxed text-[var(--foreground)]">${m.actorsVibe}</p>
-              </div>
-
-              <!-- Appeal & Cultural Importance Grid -->
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-xl p-3.5 space-y-2">
-                  ${scoreBarHtml("Date-Night Appeal", m.appealScore, "--chart-1")}
-                  <p class="text-xs leading-relaxed text-[var(--foreground)]">${m.appealText}</p>
-                  <div class="text-xs text-[var(--muted-foreground)] pt-1 border-t border-[var(--card-border)]">
-                    <span class="font-semibold text-[var(--foreground)]">Best mood:</span> ${m.bestFor}
-                  </div>
-                </div>
-                <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-xl p-3.5 space-y-2">
-                  ${scoreBarHtml("Cultural Importance", m.culturalScore, "--chart-2")}
-                  <p class="text-xs leading-relaxed text-[var(--foreground)]">${m.culturalText}</p>
-                  <div class="flex flex-wrap gap-1 pt-1 border-t border-[var(--card-border)]">
-                    ${m.tags.map(t => `<span class="px-2 py-0.5 rounded text-xs bg-[var(--card)] border border-[var(--card-border)] text-[var(--muted-foreground)]">${t}</span>`).join("")}
-                  </div>
                 </div>
               </div>
             </div>
@@ -1733,149 +1084,49 @@
         </div>
       `;
 
-      document.querySelectorAll("[data-modal-slot]").forEach(btn => {
-        btn.addEventListener("click", () => placeInTop3(m.id, Number(btn.dataset.modalSlot)));
-      });
-      const remTop3 = document.getElementById("modalRemoveTop3");
-      if (remTop3) remTop3.addEventListener("click", () => removeFromTop3(m.id));
-      document.getElementById("modalTonightBtn").addEventListener("click", () => setTonight(tonight ? null : m.id));
-      document.getElementById("modalWatchBtn").addEventListener("click", () => toggleWatched(m.id));
-      document.querySelectorAll(".star-btn").forEach(btn => {
-        btn.addEventListener("click", () => setRating(m.id, Number(btn.dataset.star)));
-      });
-      const jumpPrereq = document.getElementById("jumpPrereqBtn");
-      if (jumpPrereq && prereq) jumpPrereq.addEventListener("click", () => openModal(prereq.id));
-      const jumpKb = document.getElementById("jumpOtherKbBtn");
-      if (jumpKb) jumpKb.addEventListener("click", () => openModal(jumpKb.dataset.jump));
+      document.querySelectorAll("[data-sheet-slot]").forEach(b => b.addEventListener("click", () => setTop3(m.id, Number(b.dataset.sheetSlot))));
+      const laterBtn = document.getElementById("sheetLaterBtn");
+      if (laterBtn) laterBtn.addEventListener("click", () => removeTop3(m.id));
+      document.getElementById("sheetSeenBtn").addEventListener("click", () => toggleSeen(m.id));
+      document.querySelectorAll("[data-sheet-star]").forEach(b => b.addEventListener("click", () => setRating(m.id, Number(b.dataset.sheetStar))));
     }
 
-    function navigateModal(dir) {
-      if (!state.modalId) return;
-      const idx = MOVIES.findIndex(m => m.id === state.modalId);
-      const nextIdx = (idx + dir + MOVIES.length) % MOVIES.length;
-      openModal(MOVIES[nextIdx].id);
-    }
-
-    function pickRandomSmart() {
-      const unwatched = MOVIES.filter(m => !isWatched(m.id));
-      let pool = unwatched.filter(m => !isPrereqLocked(m));
-      if (state.mood) {
-        const moodPool = pool.filter(m => m.moods.includes(state.mood));
-        if (moodPool.length > 0) pool = moodPool;
-      }
-      if (pool.length === 0) pool = unwatched;
-      if (pool.length === 0) return;
-      const chosen = pool[Math.floor(Math.random() * pool.length)];
-      setTonight(chosen.id);
-      openModal(chosen.id);
+    function navSheet(dir) {
+      if (!state.sheetId) return;
+      const idx = MOVIES.findIndex(m => m.id === state.sheetId);
+      openSheet(MOVIES[(idx + dir + MOVIES.length) % MOVIES.length].id);
     }
 
     function render() {
-      renderStats();
-      renderTonightBanner();
       renderTop3();
       renderFilters();
-      renderMoods();
-      renderStarWarsTrack();
-      renderSeenSection();
-
-      const laterSection = document.getElementById("laterSection");
-      const empty = document.getElementById("emptyState");
-      const content = document.getElementById("contentArea");
-
-      if (state.filter === "seen_only") {
-        laterSection.classList.add("hidden");
-        empty.classList.add("hidden");
-        return;
-      }
-
-      laterSection.classList.remove("hidden");
-      const movies = getFilteredLaterMovies();
-      const heading = state.filter === "all" && !state.mood ? "For Later" : "Matching Unwatched";
-      document.getElementById("laterHeading").textContent = heading;
-      document.getElementById("laterCountBadge").textContent = `${movies.length} movies`;
-
-      if (movies.length === 0) {
-        content.innerHTML = "";
-        empty.classList.remove("hidden");
-      } else {
-        empty.classList.add("hidden");
-        if (state.view === "compare") renderCompare(movies);
-        else renderGrid(movies);
-      }
+      renderLibrary();
+      renderSeen();
     }
 
-    // Event bindings
-    document.getElementById("spinBtn").addEventListener("click", pickRandomSmart);
-    document.getElementById("shareHeaderBtn").addEventListener("click", copyShareUrl);
-    document.getElementById("copyWaBtn").addEventListener("click", copyShareUrl);
-    document.getElementById("jumpSeenStat").addEventListener("click", () => {
-      document.getElementById("seenSection").scrollIntoView({ behavior: "smooth" });
-    });
-
-    document.getElementById("moodToggleBtn").addEventListener("click", () => {
-      state.moodOpen = !state.moodOpen;
-      renderMoods();
-    });
-    document.getElementById("moodResetBtn").addEventListener("click", () => {
-      state.mood = null;
-      render();
-    });
-
-    function syncSort(val) {
-      state.sort = val;
-      document.getElementById("sortSelect").value = val;
-      document.getElementById("sortSelectMobile").value = val;
-      render();
-    }
-    document.getElementById("sortSelect").addEventListener("change", (e) => syncSort(e.target.value));
-    document.getElementById("sortSelectMobile").addEventListener("change", (e) => syncSort(e.target.value));
-
-    document.querySelectorAll(".view-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        state.view = btn.dataset.view;
-        render();
-      });
-    });
-
-    document.getElementById("mobileToolsBtn").addEventListener("click", () => {
-      document.getElementById("mobileToolsDrawer").classList.toggle("hidden");
-    });
-
-    document.getElementById("tonightOpenBtn").addEventListener("click", () => {
-      if (state.tonightId) openModal(state.tonightId);
-    });
-    document.getElementById("tonightClearBtn").addEventListener("click", () => setTonight(null));
-
-    document.getElementById("clearAllFiltersBtn").addEventListener("click", () => {
-      state.filter = "all";
-      state.mood = null;
-      render();
-    });
-
-    document.getElementById("resetProgressBtn").addEventListener("click", () => {
+    document.getElementById("shareBtn").addEventListener("click", shareOrder);
+    document.getElementById("showAllBtn").addEventListener("click", () => { state.tab = "all"; render(); });
+    document.getElementById("resetBtn").addEventListener("click", () => {
       state.top3 = DEFAULT_STATE.top3.slice();
       state.watched = DEFAULT_STATE.watched.slice();
       state.ratings = {};
-      state.tonightId = null;
       saveState();
       try { window.history.replaceState(null, "", window.location.pathname + window.location.search); } catch (_) {}
       render();
-      showToast("Reset to default list (Kill Bill Vol. 1 Seen, Vol. 2 #1)");
+      toast("Reset to default list");
     });
 
-    document.getElementById("modalCloseBtn").addEventListener("click", closeModal);
-    document.getElementById("modalPrevBtn").addEventListener("click", () => navigateModal(-1));
-    document.getElementById("modalNextBtn").addEventListener("click", () => navigateModal(1));
-    document.getElementById("modalBackdrop").addEventListener("click", (e) => {
-      if (e.target === document.getElementById("modalBackdrop")) closeModal();
+    document.getElementById("closeSheetBtn").addEventListener("click", closeSheet);
+    document.getElementById("prevBtn").addEventListener("click", () => navSheet(-1));
+    document.getElementById("nextBtn").addEventListener("click", () => navSheet(1));
+    document.getElementById("sheetBackdrop").addEventListener("click", (e) => {
+      if (e.target === document.getElementById("sheetBackdrop")) closeSheet();
     });
-
     document.addEventListener("keydown", (e) => {
-      if (!state.modalId) return;
-      if (e.key === "Escape") closeModal();
-      else if (e.key === "ArrowLeft") navigateModal(-1);
-      else if (e.key === "ArrowRight") navigateModal(1);
+      if (!state.sheetId) return;
+      if (e.key === "Escape") closeSheet();
+      else if (e.key === "ArrowLeft") navSheet(-1);
+      else if (e.key === "ArrowRight") navSheet(1);
     });
 
     render();
