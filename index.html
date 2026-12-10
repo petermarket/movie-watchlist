@@ -30,6 +30,11 @@
                         radial-gradient(760px 380px at 50% -140px, rgba(99, 102, 241, 0.06), transparent 65%);
       background-repeat: no-repeat;
     }
+    .hero-title {
+      background: linear-gradient(180deg, #ffffff 15%, #c7cad3 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
     * { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
@@ -64,7 +69,7 @@
     <div class="max-w-6xl mx-auto px-4 sm:px-6 h-13 py-3 flex items-center justify-between gap-4">
       <a href="#top" class="flex items-center gap-2 min-w-0 group">
         <span class="w-2 h-2 rounded-full bg-[var(--primary)] shrink-0"></span>
-        <span class="text-sm font-semibold tracking-tight text-[var(--foreground)] truncate">Culturizing with Peter</span>
+        <span class="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--foreground)]/90 truncate">Premiere Edition</span>
       </a>
 
       <nav class="flex items-center gap-4 sm:gap-6 text-xs font-medium text-[var(--muted-foreground)] shrink-0">
@@ -80,12 +85,10 @@
     <!-- EDITORIAL KEYNOTE INTRO (Centered Apple Keynote Balance) -->
     <section class="pb-8 border-b border-[var(--card-border)]">
       <div class="max-w-2xl mx-auto text-center space-y-3.5">
-        <div class="inline-flex items-center justify-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-[var(--primary)]">
-          <span>Premiere Edition</span>
-          <span class="opacity-35">&#183;</span>
-          <span>Curated by Peter</span>
+        <div class="inline-flex items-center justify-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-[var(--primary)]">
+          <span>Curated Collection</span>
         </div>
-        <h1 class="text-3xl sm:text-[44px] font-bold tracking-[-0.025em] text-[var(--foreground)] leading-[1.08]">
+        <h1 class="hero-title text-3xl sm:text-[46px] font-bold tracking-[-0.03em] text-[var(--foreground)] leading-[1.06]">
           Welcome to Culturizing with Peter.
         </h1>
         <p class="text-sm sm:text-base text-[var(--muted-foreground)] leading-relaxed">
@@ -812,7 +815,8 @@
         const m = getMovie(id);
         return `
           <div draggable="true" data-slot="${idx}" data-movie-id="${m.id}" class="slot-zone ease-apple relative overflow-hidden rounded-2xl border ${idx === 0 ? "border-[var(--primary)]/75" : "border-[var(--border)]"} bg-[var(--card)] p-3.5 flex flex-col justify-between gap-3 shadow-sm">
-            <div class="flex items-start gap-3.5 min-w-0">
+            <img src="${POSTERS[m.id]}" alt="" aria-hidden="true" class="pointer-events-none select-none absolute -right-8 -top-8 w-40 h-40 object-cover blur-3xl opacity-[0.16] scale-125" />
+            <div class="relative z-10 flex items-start gap-3.5 min-w-0">
               <div class="relative shrink-0 cursor-pointer" data-open="${m.id}">
                 <img src="${POSTERS[m.id]}" alt="${m.title}" class="w-14 aspect-[2/3] rounded-xl object-cover ring-1 ring-white/10 shadow-md" />
                 <span class="absolute -top-2 -left-2 w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold shadow ${idx === 0 ? "bg-[var(--primary)] text-[var(--primary-foreground)]" : "bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]"}">${idx + 1}</span>
@@ -830,7 +834,7 @@
               </div>
             </div>
 
-            <div class="flex items-center justify-between pt-2 border-t border-[var(--card-border)]">
+            <div class="relative z-10 flex items-center justify-between pt-2 border-t border-[var(--card-border)]">
               <div class="inline-flex items-center gap-1">
                 <button type="button" data-left="${idx}" ${idx === 0 ? "disabled" : ""} class="w-7 h-7 rounded-full flex items-center justify-center bg-[var(--content)] border border-[var(--card-border)] ${idx === 0 ? "opacity-25 cursor-not-allowed" : "hover:border-[var(--border)] cursor-pointer"}" title="Move earlier" aria-label="Move earlier">
                   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
@@ -943,8 +947,12 @@
 
         return `
           <article draggable="true" data-drag="${m.id}" class="poster-tile flex flex-col gap-2.5 min-w-0">
-            <div data-open="${m.id}" class="relative aspect-[2/3] rounded-2xl overflow-hidden bg-[var(--content)] ring-1 ring-inset ring-white/10 shadow-md cursor-pointer">
+            <div data-open="${m.id}" class="group relative aspect-[2/3] rounded-2xl overflow-hidden bg-[var(--content)] ring-1 ring-inset ring-white/10 hover:ring-white/25 hover:shadow-xl ease-apple shadow-md cursor-pointer">
               <img src="${POSTERS[m.id]}" alt="${m.title}" class="poster-art w-full h-full object-cover" loading="lazy" />
+              <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-transparent opacity-0 group-hover:opacity-100 ease-apple"></div>
+              <span class="pointer-events-none absolute bottom-2.5 left-2.5 px-2 py-0.5 rounded-full text-xs font-medium bg-black/70 backdrop-blur-md text-white opacity-0 group-hover:opacity-100 ease-apple">
+                Why watch
+              </span>
               ${inTop3 ? `
                 <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)] shadow">
                   #${rank + 1} Up Next
